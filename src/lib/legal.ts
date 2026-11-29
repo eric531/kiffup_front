@@ -4,9 +4,13 @@
  * - Politique de confidentialité et de protection de la vie privée (privacy)
  * - Mentions légales (notice)
  *
- * Rédigées selon les standards juridiques et de conformité (Loi ivoirienne n° 2013-450,
- * RGPD pour les utilisateurs internationaux, protection des données personnelles,
- * encadrement sécurisé des rencontres et de l'espace Vitrine).
+ * KiffUp met en valeur des lieux (hôtels, résidences, spas, maquis, salles de jeux, plages…) et
+ * leurs services. Ce n'est pas une plateforme de rencontres ni de services personnels : la
+ * prostitution, le proxénétisme, l'escort, toute sollicitation sexuelle et les contenus sexuels sont
+ * interdits (RG38). La société est établie en Roumanie : RGPD et loi roumaine n° 190/2018, plus la
+ * loi ivoirienne n° 2013-450 pour les utilisateurs en Côte d'Ivoire.
+ * Les clients sont tutoyés dans les conditions générales ; la politique de confidentialité, qui
+ * s'adresse aussi aux partenaires, vouvoie.
  */
 
 export const LEGAL_ENTITY = {
@@ -16,12 +20,14 @@ export const LEGAL_ENTITY = {
   companyName: '',
   /** Forme juridique et capital social (ex: "SARL au capital de 1 000 000 FCFA"). */
   legalForm: '',
-  /** Numéro RCCM. */
-  rccm: '',
-  /** Numéro de compte contribuable (NCC). */
-  ncc: '',
+  /** Numéro d'ordre au Registre du commerce roumain (ONRC), ex. "J40/1234/2026". */
+  tradeRegister: '',
+  /** Code d'identification fiscale (CUI / CIF), ex. "RO12345678". */
+  taxId: '',
+  /** Pays d'établissement. */
+  country: 'Roumanie',
   /** Siège social / adresse administrative. */
-  address: 'Abidjan, Côte d’Ivoire',
+  address: '',
   /** Directeur de la publication (nom et fonction). */
   publicationDirector: '',
   /** Canaux officiels de contact public et support. */
@@ -59,9 +65,9 @@ export const LEGAL_DOCUMENTS: Record<'terms' | 'privacy' | 'notice', () => Legal
         id: 'presentation',
         title: `${brand()}, c’est quoi ?`,
         blocks: [
-          `${brand()} est une plateforme numérique innovante éditée par ${name()} (voir les mentions légales). Elle a pour vocation de valoriser et faire découvrir les lieux de détente, spas, restaurants, hébergements, activités de loisirs et événements, tout en facilitant la mise en relation et les rencontres conviviales à travers son espace interactif « Vitrine ».`,
-          'La plateforme permet de visionner des présentations immersives en vidéo, d’effectuer des réservations directes sécurisées par mobile money, et d’entrer en contact avec des partenaires ou des membres dans un environnement respectueux et encadré.',
-          `Les prestations physiques (hébergement, restauration, soins bien-être, détente, activités) sont délivrées sous la responsabilité exclusive des établissements partenaires. ${brand()} assure la mise en relation, la gestion technique du service et l’encaissement sécurisé des réservations.`,
+          `${brand()} est une plateforme éditée par ${name()} (voir les mentions légales) qui met en valeur des lieux et les services qui s’y rattachent : hôtels, résidences, spas, maquis, restaurants, salles de jeux, plages, espaces d’événements.`,
+          'Tu y découvres ces lieux en courtes vidéos, tu réserves chez les établissements réservables et tu peux écrire à un établissement pour te renseigner sur son lieu et ses services.',
+          `${brand()} n’est pas une plateforme de rencontres ni de services personnels. Les prestations (hébergement, restauration, bien-être, loisirs) sont fournies sous la seule responsabilité des établissements partenaires. ${brand()} n’est pas partie au contrat de prestation : elle assure la mise en relation, le fonctionnement technique du service, ainsi que l’encaissement et le remboursement des réservations selon les présentes conditions.`,
         ],
       },
       {
@@ -72,7 +78,7 @@ export const LEGAL_DOCUMENTS: Record<'terms' | 'privacy' | 'notice', () => Legal
             list: [
               'L’accès à la consultation de certaines offres et vidéos est ouvert librement. La réservation, l’accès aux vidéos exclusives et l’usage de la messagerie nécessitent un compte utilisateur.',
               'La connexion s’effectue de manière sécurisée via ton numéro de téléphone et un code d’authentification à usage unique reçu par WhatsApp, sans mot de passe à retenir. Ne communique jamais ce code de sécurité à des tiers.',
-              `L’utilisation de ${brand()}, de ses services de réservation et de son module de rencontre est strictement réservée aux personnes majeures âgées de 18 ans et plus.`,
+              `L’utilisation de ${brand()} est réservée aux personnes majeures, âgées de 18 ans et plus.`,
               'Tu es personnellement responsable des activités et transactions effectuées depuis ton compte. En cas de perte ou d’usage non autorisé de ton numéro, préviens immédiatement notre support.',
             ],
           },
@@ -140,11 +146,11 @@ export const LEGAL_DOCUMENTS: Record<'terms' | 'privacy' | 'notice', () => Legal
         ],
       },
       {
-        id: 'vitrine-rencontres',
-        title: 'Espace Vitrine, Découvrir et Rencontres',
+        id: 'vitrine',
+        title: 'Découvrir, Vitrine et Pass Vitrine',
         blocks: [
-          `Le fil « Découvrir » offre un accès gratuit à une sélection de contenus immersifs mettant en valeur les lieux d’exception. L’espace « Vitrine » permet aux partenaires et membres autorisés de publier de courtes vidéos et contenus thématiques (détente, ambiances, sorties, passions) pour susciter des échanges et des rencontres conviviales.`,
-          'Quelques vidéos sont accessibles gratuitement chaque jour aux utilisateurs connectés. Le « Pass Vitrine » (disponible sous forme de pass journalier, hebdomadaire ou mensuel) débloque un accès complet et illimité aux contenus vidéo de la Vitrine et permet d’initier des échanges privés via la messagerie interne.',
+          'Le fil « Découvrir » est gratuit. L’espace « Vitrine » regroupe les courtes vidéos (environ 30 secondes) d’établissements « Vitrine », qui présentent leur lieu sans réservation en ligne. Seuls les établissements partenaires publient des vidéos.',
+          'Connecté, tu regardes gratuitement quelques vidéos Vitrine chaque jour. Le « Pass Vitrine » (24 heures, 7 jours ou 30 jours) ouvre toutes les vidéos Vitrine et permet d’écrire à ces établissements pendant sa durée.',
           'Le Pass Vitrine est un service numérique à exécution instantanée ; activé immédiatement après paiement, il n’est pas remboursable et ne fait l’objet d’aucun renouvellement automatique masqué.',
         ],
       },
@@ -152,26 +158,34 @@ export const LEGAL_DOCUMENTS: Record<'terms' | 'privacy' | 'notice', () => Legal
         id: 'messagerie',
         title: 'Messagerie privée et échanges',
         blocks: [
-          `La messagerie interne permet de contacter les établissements partenaires pour organiser une visite ou un séjour, ainsi que d’échanger avec d’autres membres dans le cadre de l’espace Vitrine.`,
-          'Afin de préserver ta vie privée, ton numéro de téléphone personnel et tes coordonnées directes ne sont pas divulgués dans la messagerie. Les échanges doivent demeurer bienveillants, polis et respectueux.',
+          'La messagerie sert à te renseigner auprès d’un établissement sur son lieu et ses services (bien-être, gastronomie, loisirs, hébergement). Elle ne permet pas d’échanger entre clients.',
+          'Ton numéro de téléphone n’est pas montré à l’établissement dans la messagerie. Les échanges restent courtois et en lien avec le lieu et ses services.',
           `Tout message abusif ou suspect peut être signalé en un clic par son destinataire. ${brand()} met en œuvre une modération active pour garantir la sécurité et la sérénité des utilisateurs.`,
         ],
       },
       {
-        id: 'regles-rencontres',
-        title: 'Règles de la communauté : rencontres autorisées et cadre de sécurité',
+        id: 'contenus',
+        title: 'Contenus et comportements interdits',
         blocks: [
-          `${brand()} encourage les rencontres saines, authentiques et enrichissantes autour des loisirs, de la gastronomie et de la détente entre adultes consentants. Cependant, pour préserver la réputation de la plateforme et la sécurité de ses membres, des règles strictes s’appliquent sans exception :`,
+          'Sont strictement interdits sur la plateforme (vidéos, descriptions, photos, messages, noms) :',
           {
             list: [
-              'Sont strictement prohibés tout acte, toute offre à caractère, d’escorte ',
-              // 'Sont formellement interdits les contenus pornographiques, explicites, vulgaires, dégradants, violents ou illicites.',
-              'Tolérance zéro pour le harcèlement, les menaces, l’intimidation, les propos haineux ou discriminatoires, et l’atteinte à la vie privée.',
-              'Interdiction absolue de toute tentative d’escroquerie financière, de chantage, d’extorsion ou d’usurpation d’identité.',
-              'Interdiction d’accès stricte à tout mineur de moins de 18 ans.',
+              'tout contenu à caractère sexuel, pornographique ou suggestif, et toute sollicitation sexuelle ;',
+              'toute offre ou demande liée à la prostitution, au proxénétisme, à l’escort ou à des services sexuels, rémunérés ou non, même présentés sous un autre nom (« massage », « compagnie », « service »…) ;',
+              'tout contenu impliquant ou visant des mineurs ;',
+              'le harcèlement, les menaces, les propos haineux ou discriminatoires, l’atteinte à la vie privée ou à l’image d’autrui ;',
+              'l’escroquerie, le chantage, l’usurpation d’identité, et toute activité ou tout contenu illégal ou contraire aux droits des tiers.',
             ],
           },
-          `Tout manquement à ces règles entraîne la suppression immédiate des contenus incriminés, la suspension ou le bannissement définitif du compte sans préavis ni indemnité, et, le cas échéant, le signalement aux autorités judiciaires compétentes.`,
+          `${brand()} peut, sans préavis, retirer tout contenu, suspendre ou supprimer tout compte qui enfreint ces règles, conserver les éléments utiles et les transmettre aux autorités compétentes. Le partenaire suspendu voit ses vidéos et ses offres retirées ; les réservations déjà payées sont remboursées aux clients.`,
+        ],
+      },
+      {
+        id: 'responsabilite-utilisateur',
+        title: 'Ta responsabilité',
+        blocks: [
+          'Chaque utilisateur est seul responsable des contenus qu’il publie ou envoie (vidéos, descriptions, messages) et de leur conformité aux lois de son pays et de celui de l’établissement concerné. En les publiant, il garantit en détenir les droits et l’autorisation des personnes qui y apparaissent.',
+          `${brand()} n’est pas responsable des échanges entre utilisateurs ni de la qualité des prestations fournies par les établissements, dans les limites permises par la loi. ${brand()} reste responsable du bon fonctionnement de la plateforme et des paiements qu’elle encaisse.`,
         ],
       },
       {
@@ -201,8 +215,8 @@ export const LEGAL_DOCUMENTS: Record<'terms' | 'privacy' | 'notice', () => Legal
         id: 'droit',
         title: 'Droit applicable et règlement des litiges',
         blocks: [
-          `Les présentes conditions sont régies par le droit en vigueur en République de Côte d’Ivoire.`,
-          `En cas de contestation ou de différend, l’utilisateur est invité à contacter en priorité notre service d’assistance (${LEGAL_ENTITY.email} ou WhatsApp au ${LEGAL_ENTITY.whatsapp}) afin de privilégier une résolution amiable. À défaut d’accord amiable, les tribunaux compétents d’Abidjan seront seuls habilités à trancher le litige.`,
+          `Les présentes conditions sont régies par le droit roumain, ${brand()} étant exploitée par une société établie en Roumanie. Si tu es un consommateur, tu gardes la protection des règles impératives du pays où tu résides.`,
+          `En cas de désaccord, écris d’abord à notre service d’assistance (${LEGAL_ENTITY.email} ou WhatsApp au ${LEGAL_ENTITY.whatsapp}) : nous cherchons une solution amiable. À défaut, le litige est porté devant les tribunaux compétents de Roumanie, sauf si la loi applicable te permet de saisir ceux de ton pays.`,
           'Les conditions applicables à une réservation sont celles en vigueur au moment précis de sa confirmation de paiement.',
         ],
       },
@@ -211,162 +225,176 @@ export const LEGAL_DOCUMENTS: Record<'terms' | 'privacy' | 'notice', () => Legal
 
   privacy: () => ({
     title: 'Politique de confidentialité',
-    intro: `Chez ${brand()}, la protection de votre vie privée et la sécurité de vos données personnelles constituent des engagements absolus. Nous appliquons une transparence totale : aucune revente de vos données, aucune publicité intrusive et un contrôle total sur vos informations personnelles.`,
+    intro: `Comment ${brand()} collecte, utilise et protège vos données personnelles, et quelles règles s’appliquent aux contenus publiés sur la plateforme. Cette politique s’applique à tous les utilisateurs : clients, visiteurs et établissements partenaires, où qu’ils se trouvent.`,
     sections: [
       {
-        id: 'responsable',
-        title: '1. Responsable du traitement de vos données',
+        id: 'qui',
+        title: '1. Qui nous sommes',
         blocks: [
-          `Le traitement de vos données à caractère personnel est opéré sous la responsabilité de ${name()} (voir nos mentions légales).`,
-          `Nous nous conformons rigoureusement aux dispositions de la loi ivoirienne n° 2013-450 du 19 juin 2013 relative à la protection des données à caractère personnel, ainsi qu’aux normes internationales de référence (notamment les principes généraux du RGPD pour les utilisateurs et résidents internationaux).`,
+          `${brand()} (kiffup.com) est une plateforme de mise en valeur et de promotion de lieux physiques et des services qui s’y rattachent : hôtels, résidences, spas, maquis, salles de jeux, espaces gastronomiques, plages, espaces d’événements.`,
+          'Elle accueille deux types d’établissements partenaires : les partenaires « réservables », qui proposent des réservations (nuits, journées, séances), et les partenaires « Vitrine », qui présentent leur lieu en courtes vidéos. Les clients découvrent ces lieux, réservent et peuvent écrire aux établissements pour se renseigner.',
+          `${brand()} n’est pas une plateforme de rencontres ni de services personnels.`,
+          `Le responsable du traitement de vos données est ${name()}, société établie en ${LEGAL_ENTITY.country} (Union européenne)${LEGAL_ENTITY.address ? `, ${LEGAL_ENTITY.address}` : ''}, joignable à ${LEGAL_ENTITY.email} ou sur WhatsApp au ${LEGAL_ENTITY.whatsapp} (voir les mentions légales).`,
+          'Nos traitements sont soumis au Règlement général sur la protection des données (RGPD, règlement UE 2016/679) et à la loi roumaine n° 190/2018. Pour les utilisateurs situés en Côte d’Ivoire, nous respectons également la loi ivoirienne n° 2013-450 relative à la protection des données à caractère personnel.',
         ],
       },
       {
-        id: 'mission-vitrine',
-        title: '2. Notre plateforme et le module Vitrine & Rencontres',
+        id: 'donnees',
+        title: '2. Les données que nous collectons',
         blocks: [
-          `${brand()} est une plateforme dédiée à la mise en valeur des lieux de détente, spas, restaurants, loisirs et hébergements d’exception. Afin de créer du lien et de favoriser des moments de partage, la plateforme intègre également une fonctionnalité interactive intitulée « Vitrine ».`,
-          'L’espace Vitrine permet à des partenaires et à des membres de partager de courtes vidéos et de faire connaissance dans le cadre de rencontres amicales, conviviales ou amoureuses. Nous avons conçu cette expérience en plaçant la discrétion, le consentement et la sécurité de chaque utilisateur au cœur de nos protocoles techniques.',
-        ],
-      },
-      {
-        id: 'collecte',
-        title: '3. Les données personnelles collectées',
-        blocks: [
-          'Nous collectons uniquement les données strictement nécessaires au bon fonctionnement de nos services :',
           {
             list: [
-              'Données d’identification et de compte : numéro de téléphone (utilisé pour l’authentification sécurisée sans mot de passe), nom ou pseudonyme choisi, adresse email (facultative ou renseignée pour la réception des confirmations).',
-              'Données relatives aux réservations : prestations sélectionnées, dates, créneaux horaires, historique des réservations, statuts de validation et QR codes d’accès.',
-              'Données financières de transaction : montants réglés, date, statut et référence de paiement. À aucun moment votre code secret mobile money, votre code confidentiel ou vos identifiants bancaires ne transitent ni ne sont conservés sur nos systèmes.',
-              'Données de profil et de l’espace Vitrine : pseudonyme public, photo ou miniature de profil, vidéos publiées de plein gré, centres d’intérêt ou brève description, interactions publiques ou privées (vues, mentions j’aime, favoris).',
-              'Données de messagerie privée : messages textuels et pièces jointes échangés avec les établissements ou entre utilisateurs. Votre numéro de téléphone personnel et vos coordonnées de contact direct restent toujours masqués et ne sont jamais communiqués aux tiers dans la messagerie.',
-              'Données techniques de sécurité : adresse IP abrégée, type de navigateur/appareil et journaux techniques d’accès indispensables pour garantir la sécurité du service et prévenir les fraudes.',
-              'Données partenaires : pour les professionnels proposant des prestations, documents légaux d’immatriculation, pièce d’identité du représentant légal et coordonnées professionnelles nécessaires à la validation administrative et aux versements.',
+              'Inscription et compte : numéro de téléphone (identifiant de connexion), nom, adresse email si vous la donnez. Pour les établissements : nom du lieu, activité, nom du gérant, coordonnées, adresse, numéro de retrait mobile money et pièces justificatives (RCCM ou pièce d’identité du gérant, photo de la devanture).',
+              'Réservations : offre, dates ou heure, quantité, montants, code et QR code de réservation, enregistrement de l’arrivée.',
+              'Paiements : montant, référence, statut, moyen et numéro de paiement, remboursements et retraits. Nous ne recevons jamais votre code secret mobile money ni vos identifiants bancaires.',
+              'Contenus publiés : vidéos, descriptions et photos des établissements.',
+              'Messages : messages et fichiers échangés entre un client et un établissement, signalements.',
+              'Utilisation de la plateforme : vidéos regardées, mentions « j’aime », favoris, partages, Pass Vitrine.',
+              'Navigation et sécurité : adresse IP, type d’appareil et de navigateur, journaux techniques et de sécurité.',
             ],
           },
         ],
       },
       {
-        id: 'usages',
-        title: '4. Pourquoi nous traitons vos données (Finalités)',
+        id: 'finalites',
+        title: '3. Pourquoi nous les utilisons',
         blocks: [
-          'Le traitement de vos données répond à des finalités légitimes, explicites et déterminées :',
           {
             list: [
-              'Gestion des réservations : enregistrement des commandes, émission des QR codes d’accueil, confirmations instantanées et gestion des éventuelles annulations ou remboursements.',
-              'Authentification et communications de service : transmission des codes de connexion à usage unique et notifications essentielles de réservation via messagerie sécurisée (WhatsApp/email).',
-              'Fonctionnement de l’espace Vitrine et des rencontres : mise en avant des contenus vidéo, découverte de profils compatibles et mise en relation directe dans le respect de vos préférences de confidentialité.',
-              'Sécurité, modération et protection de la communauté : prévention de la fraude, détection des comportements malveillants, traitement des signalements d’abus et respect de la charte de bienséance.',
-              'Statistiques agrégées d’audience : fourniture aux partenaires d’indicateurs anonymisés sur la popularité de leurs vidéos (nombre de vues, interactions), sans jamais divulguer l’identité nominative des membres.',
-              'Respect des obligations légales et comptables : archivage des justificatifs de transaction conformément à la législation financière en vigueur.',
+              'Créer et sécuriser votre compte, vous connecter par code à usage unique.',
+              'Gérer les réservations : paiement, confirmation, accueil sur place, annulation et remboursement.',
+              'Gérer le Pass Vitrine et l’accès aux vidéos.',
+              'Permettre aux clients d’écrire aux établissements et aux établissements de répondre.',
+              'Vérifier l’identité des établissements et leur verser leurs gains.',
+              'Vous envoyer les messages de service (codes, confirmations, rappels) par WhatsApp et email.',
+              'Modérer les contenus, traiter les signalements, prévenir la fraude et les abus.',
+              'Fournir aux établissements des statistiques sur leurs vidéos, sans l’identité des spectateurs.',
+              'Respecter nos obligations légales, comptables et fiscales, et répondre aux autorités.',
+            ],
+          },
+          'Nous ne vendons pas vos données et ne faisons pas de publicité ciblée.',
+        ],
+      },
+      {
+        id: 'bases',
+        title: '4. Sur quelle base légale',
+        blocks: [
+          {
+            list: [
+              'L’exécution du contrat : votre compte, vos réservations, le Pass Vitrine, la messagerie, les versements aux établissements.',
+              'Nos obligations légales : conservation des pièces comptables, réponses aux réquisitions des autorités.',
+              'Notre intérêt légitime : sécurité de la plateforme, prévention de la fraude, modération des contenus, statistiques agrégées.',
+              'Votre consentement, lorsque la loi l’exige ; vous pouvez le retirer à tout moment.',
             ],
           },
         ],
       },
       {
-        id: 'rencontres-regles',
-        title: '5. Encadrement des rencontres, discrétion et sécurité',
+        id: 'destinataires',
+        title: '5. Qui reçoit vos données',
         blocks: [
-          `Sur ${brand()}, les rencontres entre adultes consentants (18 ans et plus) sont pleinement autorisées et valorisées, dès lors qu’elles s’inscrivent dans un cadre respectueux, bienveillant et sécurisé.`,
-          'Pour protéger votre vie privée et vous offrir une expérience sereine, nous appliquons les règles fondamentales suivantes :',
           {
             list: [
-              'Préservation de l’anonymat : votre numéro de téléphone personnel, votre adresse et vos coordonnées privées ne sont jamais affichés publiquement ni partagés dans l’espace Vitrine ou le chat.',
-              'Maîtrise de vos échanges : vous décidez librement avec qui engager la conversation et ce que vous souhaitez dévoiler de votre personne.',
-              'Tolérance zéro pour les dérives : sont strictement interdits et sanctionnés tout contenu ou échange lié à la pédopornographi, au harcèlement, au chantage, aux escroqueries financières ou aux discours de haine.',
-              'Outils d’autodéfense et de signalement : chaque utilisateur dispose d’un bouton de signalement accessible sur chaque vidéo, profil ou message, ainsi que d’une option de blocage immédiat des correspondants indésirables.',
-              'Modération réactive : les équipes de modération examinent avec diligence tout signalement afin de neutraliser rapidement les profils suspects et préserver un climat de confiance.',
+              'L’établissement chez qui vous réservez : votre nom, votre numéro et votre réservation, pour vous accueillir. Dans la messagerie, votre numéro ne lui est pas montré.',
+              'Nos prestataires, chacun pour sa mission et sous obligation de confidentialité : paiement mobile money, envoi des messages WhatsApp et des emails, hébergement du site et des données.',
+              'Les autorités administratives ou judiciaires, sur demande légale.',
             ],
           },
+          'Seule l’équipe habilitée de la plateforme accède aux données, dans la limite de ses fonctions.',
         ],
       },
       {
-        id: 'partage',
-        title: '6. Partage et destinataires de vos données',
+        id: 'transferts',
+        title: '6. Transferts hors de votre pays',
         blocks: [
-          `Vos données personnelles sont strictement confidentielles. ${brand()} ne vend, ne loue et ne commercialise aucune de vos informations personnelles.`,
-          'Vos données ne sont transmises qu’aux tiers de confiance strictement indispensables à l’exécution du service :',
-          {
-            list: [
-              'Les établissements partenaires auprès desquels vous réservez : uniquement les informations nécessaires à votre prise en charge sur place (nom/pseudo, code de réservation et détails de la prestation réservée).',
-              'Nos prestataires de services de paiement agréés : organismes financiers certifiés garantissant l’exécution chiffrée et sécurisée des règlements en ligne et des remboursements par mobile money.',
-              'Nos prestataires d’infrastructures numériques sécurisées : partenaires d’hébergement cloud sécurisé et fournisseurs de passerelles de télécommunication pour l’envoi de vos codes de connexion OTP et notifications.',
-              'Les autorités administratives ou judiciaires compétentes : exclusivement sur réquisition légale formelle ou obligation réglementaire impérative.',
-            ],
-          },
-          'Tous nos sous-traitants techniques sont tenus par des accords de confidentialité rigoureux et appliquent des normes de sécurité élevées pour préserver l’intégrité de vos données.',
+          'Notre société est établie dans l’Union européenne, alors que la plupart des établissements partenaires et le prestataire de paiement mobile money se trouvent en Côte d’Ivoire. Certaines données sont donc transmises hors de l’Union européenne : à l’établissement chez qui vous réservez ou à qui vous écrivez, au prestataire de paiement, ainsi qu’à certains prestataires techniques (messagerie WhatsApp notamment).',
+          'Ces transferts sont limités à ce qui est nécessaire à l’exécution de votre réservation ou de votre demande (article 49 du RGPD) ou encadrés par des garanties appropriées, telles que les clauses contractuelles types de la Commission européenne (article 46 du RGPD). Vous pouvez nous demander des informations sur ces garanties.',
         ],
       },
       {
         id: 'conservation',
-        title: '7. Durée de conservation des données',
+        title: '7. Combien de temps',
         blocks: [
-          'Nous ne conservons vos données que pour la durée strictement nécessaire aux finalités pour lesquelles elles ont été collectées :',
           {
             list: [
-              'Données de votre compte utilisateur : conservées pendant toute la durée d’activité de votre compte. Vous pouvez en demander la clôture et la suppression à tout moment.',
-              'Données relatives aux réservations et transactions financières : archivées pendant 10 ans afin de respecter les obligations légales et comptables en vigueur.',
-              'Codes temporaires de connexion : détruits automatiquement après un délai de 10 minutes suivant leur émission.',
-              'Messages privés et vidéos publiées sur la Vitrine : conservés durant l’utilisation active du service, avec faculté pour l’utilisateur de supprimer ses contenus à son gré.',
-              'Journaux de sécurité et d’accès technique : conservés pour une durée n’excédant pas 12 mois, puis effacés ou anonymisés de façon irréversible.',
+              'Compte : tant qu’il est actif ; supprimé sur demande, sous réserve des durées légales ci-dessous.',
+              'Réservations, paiements, remboursements et retraits : 10 ans, durée de conservation des pièces comptables.',
+              'Codes de connexion : 10 minutes.',
+              'Vidéos et descriptions : tant que l’établissement les publie ; retirées à la fin du partenariat.',
+              'Messages et données de navigation : pendant la durée nécessaire au service et à la sécurité, puis supprimés ou rendus anonymes.',
+              'Éléments liés à un signalement ou à une infraction : le temps nécessaire à son traitement et aux suites légales.',
             ],
           },
-        ],
-      },
-      {
-        id: 'droits',
-        title: '8. Vos droits et leur exercice',
-        blocks: [
-          'Conformément aux lois applicables sur la protection des données personnelles, vous disposez des droits suivants concernant vos données :',
-          {
-            list: [
-              'Droit d’accès et de consultation : obtenir la confirmation que des données vous concernant sont traitées et en recevoir une copie claire.',
-              'Droit de rectification : faire corriger ou mettre à jour des données inexactes ou incomplètes.',
-              'Droit à l’effacement (« droit à l’oubli ») : solliciter la suppression intégrale de votre compte et de vos données personnelles, sous réserve des délais légaux de conservation comptable imposés par la loi.',
-              'Droit à la limitation et d’opposition : vous opposer à certains traitements ou demander la limitation temporaire de leur utilisation.',
-              'Droit à la portabilité : recevoir les données fournies dans un format numérique standard et structuré.',
-            ],
-          },
-          `Pour exercer l’un de ces droits, contactez simplement notre délégué à la protection des données par email à ${LEGAL_ENTITY.email} ou via WhatsApp au ${LEGAL_ENTITY.whatsapp}. Une réponse vous sera apportée dans un délai maximum de 30 jours ouvrés.`,
-          'En cas de contestation non résolue, vous disposez également du droit de saisir l’ARTCI (Autorité de Régulation des Télécommunications/TIC de Côte d’Ivoire) ou l’autorité de protection des données compétente dans votre pays de résidence (telle que la CNIL pour la France).',
         ],
       },
       {
         id: 'securite',
-        title: '9. Sécurité et intégrité de vos données',
+        title: '8. Sécurité',
         blocks: [
-          'Nous appliquons des mesures de sécurité techniques et organisationnelles de premier ordre afin de prémunir vos données contre tout accès non autorisé, altération, divulgation ou destruction :',
-          {
-            list: [
-              'Chiffrement de bout en bout de toutes les communications web via le protocole HTTPS / TLS de dernière génération ;',
-              'Authentification sans mot de passe via jetons OTP temporaires, réduisant à néant les risques de vol de mot de passe ;',
-              'Cloisonnement strict des environnements de données, avec politique d’accès restreint réservée aux seuls personnels autorisés sous engagement de confidentialité ;',
-              'Surveillance continue et audits réguliers pour parer aux vulnérabilités et prévenir les cybermenaces.',
-            ],
-          },
+          'Connexion chiffrée (HTTPS), codes de connexion à usage unique, double authentification pour l’équipe, accès limités aux personnes habilitées, pièces justificatives et fichiers de messagerie sur un espace privé, sauvegardes régulières. Aucun système n’étant infaillible, nous vous informerons, ainsi que les autorités compétentes, en cas de violation de données présentant un risque pour vous.',
         ],
       },
       {
-        id: 'mineurs',
-        title: '10. Protection des mineurs',
+        id: 'droits',
+        title: '9. Vos droits',
         blocks: [
-          `${brand()} est un service strictement réservé aux personnes majeures (18 ans révolus). Nous ne collectons sciemment aucune donnée relative à des personnes mineures. Tout compte identifié comme appartenant à un mineur fait l’objet d’une suppression immédiate et définitive.`,
+          'Vous pouvez à tout moment demander l’accès à vos données, leur rectification, leur suppression, leur portabilité, la limitation de leur utilisation, ou vous opposer à certains usages.',
+          `Écrivez à ${LEGAL_ENTITY.email} ou sur WhatsApp au ${LEGAL_ENTITY.whatsapp}, depuis le numéro ou l’email de votre compte. Nous répondons dans un délai d’un mois. Les données que la loi nous oblige à garder sont conservées jusqu’au terme de leur durée légale.`,
+          'Vous pouvez aussi introduire une réclamation auprès de l’autorité roumaine de protection des données (ANSPDCP, www.dataprotection.ro), de l’autorité du pays de l’Union européenne où vous résidez (la CNIL en France), ou, si vous êtes en Côte d’Ivoire, de l’ARTCI (Autorité de régulation des télécommunications/TIC de Côte d’Ivoire).',
         ],
       },
       {
         id: 'cookies',
-        title: '11. Cookies et technologies de navigation',
+        title: '10. Cookies et technologies similaires',
         blocks: [
-          `${brand()} applique une politique respectueuse et épurée concernant les traceurs. Nous utilisons exclusivement des cookies et identifiants techniques indispensables au fonctionnement du service (maintien de votre session connectée et sécurité des requêtes).`,
-          'Nous n’utilisons aucun cookie de ciblage publicitaire ni aucun traceur intrusif de revente d’audience.',
+          'La plateforme utilise uniquement des cookies nécessaires à son fonctionnement : session de connexion et protection des formulaires. Votre appareil garde aussi quelques préférences locales (par exemple, l’invitation à installer l’application déjà fermée). Aucun cookie publicitaire ni de mesure d’audience n’est utilisé ; ces cookies ne demandent donc pas votre accord.',
+        ],
+      },
+      {
+        id: 'contenus',
+        title: '11. Contenus publiés et responsabilité',
+        blocks: [
+          'Chaque utilisateur est seul responsable des contenus qu’il publie ou envoie sur la plateforme (vidéos, descriptions, photos, messages) et de leur conformité aux lois applicables. Il garantit en détenir les droits et l’autorisation des personnes qui y apparaissent.',
+          'Sont strictement interdits :',
+          {
+            list: [
+              'les contenus à caractère sexuel, pornographique ou suggestif ;',
+              'toute sollicitation sexuelle ;',
+              'toute offre ou demande liée à la prostitution, au proxénétisme, à l’escort ou à des services sexuels, rémunérés ou non, quelle que soit la façon dont ils sont présentés ;',
+              'tout contenu impliquant ou visant des mineurs ;',
+              'tout contenu haineux, violent, diffamatoire, frauduleux, contraire à la vie privée ou à l’image d’autrui, ou illégal.',
+            ],
+          },
+          `Les vidéos des établissements sont vérifiées avant publication. ${brand()} se réserve le droit de supprimer tout contenu et de suspendre ou bannir tout compte, sans préavis, en cas de manquement à ces règles, de conserver les éléments nécessaires et de les transmettre aux autorités compétentes.`,
+          `${brand()} n’intervient pas dans la relation entre le client et l’établissement, en dehors de l’encaissement et du remboursement des réservations prévus par les conditions générales. Dans les limites permises par la loi, ${brand()} n’est pas responsable des échanges entre utilisateurs ni des services réellement fournis par les établissements.`,
+        ],
+      },
+      {
+        id: 'signalement',
+        title: '12. Signaler un contenu illicite',
+        blocks: [
+          `Chaque vidéo et chaque message peut être signalé directement depuis la plateforme. Vous pouvez aussi écrire à ${LEGAL_ENTITY.email} en précisant le contenu concerné (lien ou capture) et le motif.`,
+          'Un contenu signalé plusieurs fois est masqué en attendant l’examen par l’équipe. Un contenu manifestement illicite, notamment impliquant des mineurs ou relevant de la prostitution ou du proxénétisme, est retiré sans délai et peut être signalé aux autorités. Un signalement abusif ou de mauvaise foi peut lui-même entraîner une suspension.',
         ],
       },
       {
         id: 'modifications',
-        title: '12. Évolution de la politique de confidentialité',
+        title: '13. Modifications',
         blocks: [
-          `Nous pouvons adapter la présente politique de confidentialité afin de refléter les évolutions légales ou techniques de nos services. La date de dernière mise à jour est mentionnée en en-tête de ce document. En continuant à utiliser ${brand()} après toute modification, vous acceptez les termes révisés.`,
+          'Nous pouvons modifier cette politique pour suivre l’évolution de la plateforme ou de la loi. La date de mise à jour figure en haut de la page ; en cas de changement important, nous vous en informons par la plateforme ou par message.',
+        ],
+      },
+      {
+        id: 'contact',
+        title: '14. Contact',
+        blocks: [
+          {
+            list: [
+              `Email : ${LEGAL_ENTITY.email}`,
+              `WhatsApp : ${LEGAL_ENTITY.whatsapp}`,
+              `Pays d’établissement : ${LEGAL_ENTITY.country}${LEGAL_ENTITY.address ? ` (${LEGAL_ENTITY.address})` : ''}`,
+            ],
+          },
         ],
       },
     ],
@@ -380,13 +408,13 @@ export const LEGAL_DOCUMENTS: Record<'terms' | 'privacy' | 'notice', () => Legal
         id: 'editeur',
         title: 'Éditeur de la plateforme',
         blocks: [
-          `${brand()} est une plateforme numérique de valorisation touristique, de détente (hébergements, spas, restauration, loisirs) et de mise en relation interactive basée à Abidjan, Côte d’Ivoire.`,
+          `${brand()} est une plateforme de mise en valeur de lieux (hébergements, spas, restauration, loisirs, plages, événements) et de mise en relation entre ces établissements et leurs clients, exploitée par une société établie en ${LEGAL_ENTITY.country} (Union européenne).`,
           ...(() => {
             const lines = filled([
               ['Dénomination sociale', LEGAL_ENTITY.companyName],
               ['Forme juridique et capital', LEGAL_ENTITY.legalForm],
-              ['Immatriculation RCCM', LEGAL_ENTITY.rccm],
-              ['Compte Contribuable (NCC)', LEGAL_ENTITY.ncc],
+              ['Registre du commerce (ONRC)', LEGAL_ENTITY.tradeRegister],
+              ['Code d’identification fiscale (CUI)', LEGAL_ENTITY.taxId],
               ['Adresse du siège', LEGAL_ENTITY.address],
               ['Direction de la publication', LEGAL_ENTITY.publicationDirector],
             ])

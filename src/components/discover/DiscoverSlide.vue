@@ -57,6 +57,7 @@ const buffering = ref(false)
 let completed = false
 let viewTimer: ReturnType<typeof setTimeout> | undefined
 let stallTimer: ReturnType<typeof setTimeout> | undefined
+let progressTimer: ReturnType<typeof setTimeout> | undefined
 let recovered = false
 // Each play request gets a number: a late answer to an older one (fast scrolling) is ignored, so
 // it can no longer show the play button over a video that is actually playing.
@@ -65,6 +66,7 @@ let playToken = 0
 async function sync(active: boolean) {
   clearTimeout(viewTimer)
   clearTimeout(stallTimer)
+  clearTimeout(progressTimer)
   const el = player.value
   if (!el) return
   const token = ++playToken
@@ -82,6 +84,11 @@ async function sync(active: boolean) {
     if (token !== playToken) return
     // A view counts after one second on screen, not while scrolling past.
     viewTimer = setTimeout(() => emit('viewed'), 1000)
+    // Safety net (iPhone): "playing" for the player but the time does not move: restart once.
+    const startedAt = el.currentTime
+    progressTimer = setTimeout(() => {
+      if (props.active && !el.paused && el.currentTime <= startedAt + 0.1) restart()
+    }, 2500)
   } else {
     el.pause()
     el.currentTime = 0
@@ -130,6 +137,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   clearTimeout(viewTimer)
   clearTimeout(stallTimer)
+  clearTimeout(progressTimer)
   document.removeEventListener('fullscreenchange', onFullscreenChange)
 })
 

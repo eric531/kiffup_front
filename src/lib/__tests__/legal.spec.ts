@@ -1,47 +1,61 @@
 import { describe, expect, it } from 'vitest'
 import { LEGAL_DOCUMENTS, LEGAL_ENTITY, LEGAL_UPDATED_ON } from '../legal'
 
+/**
+ * KiffUp promotes places and their services; it is not a dating or personal-services platform.
+ * These tests keep the legal pages saying so (RG38).
+ */
+const PROHIBITIONS = ['prostitution', 'proxénétisme', 'escort', 'sollicitation sexuelle', 'mineurs']
+
 describe('legal documents', () => {
-  it('exposes updated on date', () => {
+  it('exposes the update date and the brand', () => {
     expect(LEGAL_UPDATED_ON).toBeTruthy()
     expect(LEGAL_ENTITY.brandName).toBe('KiffUp')
   })
 
-  it('generates privacy policy correctly', () => {
+  it('covers the 14 parts of the privacy policy, without naming technical providers', () => {
     const privacy = LEGAL_DOCUMENTS.privacy()
     expect(privacy.title).toBe('Politique de confidentialité')
-    expect(privacy.sections.length).toBeGreaterThan(5)
+    expect(privacy.sections).toHaveLength(14)
 
     const text = JSON.stringify(privacy)
-    // Server providers and dev stack should NOT be leaked
-    expect(text).not.toContain('Contabo')
-    expect(text).not.toContain('PoolChat')
-    expect(text).not.toContain('Brevo')
-
-    // Vitrine and Rencontres should be properly covered
-    expect(text).toContain('Vitrine')
-    expect(text).toContain('rencontres')
-    expect(text).toContain('18 ans')
-    expect(text).toContain('anonymat')
-  })
-
-  it('generates terms correctly with authorized and regulated encounters', () => {
-    const terms = LEGAL_DOCUMENTS.terms()
-    expect(terms.title).toBe('Conditions générales')
-    const text = JSON.stringify(terms)
-
-    // Should NOT forbid encounters globally
-    expect(text).not.toContain('Toute rencontre, tout service ou contenu à caractère sexuel')
-    // Encounters should be framed
-    expect(text).toContain('rencontres')
+    for (const provider of ['Contabo', 'PoolChat', 'Brevo']) expect(text).not.toContain(provider)
+    // Company established in Romania: GDPR and the Romanian authority first, ARTCI for Ivorian users.
+    expect(text).toContain('RGPD')
+    expect(text).toContain('ANSPDCP')
+    expect(text).toContain('ARTCI')
+    expect(text).toContain('article 46 du RGPD')
     expect(text).toContain('Vitrine')
   })
 
-  it('generates mentions légales cleanly', () => {
+  it.each(['terms', 'privacy'] as const)(
+    '%s: forbids sexual content, prostitution and escort',
+    (doc) => {
+      const text = JSON.stringify(LEGAL_DOCUMENTS[doc]())
+      for (const word of PROHIBITIONS) expect(text).toContain(word)
+      expect(text).toContain('n’est pas une plateforme de rencontres')
+    },
+  )
+
+  it.each(['terms', 'privacy', 'notice'] as const)(
+    '%s: never presents KiffUp as a dating service',
+    (doc) => {
+      const text = JSON.stringify(LEGAL_DOCUMENTS[doc]()).toLowerCase()
+      for (const phrase of [
+        'module de rencontre',
+        'rencontres amicales',
+        'rencontres conviviales',
+        'rencontres autorisées',
+        'profils compatibles',
+        'entre utilisateurs dans le cadre',
+      ])
+        expect(text).not.toContain(phrase)
+    },
+  )
+
+  it('keeps the legal notice free of the hosting provider name', () => {
     const notice = LEGAL_DOCUMENTS.notice()
     expect(notice.title).toBe('Mentions légales')
-    const text = JSON.stringify(notice)
-    expect(text).not.toContain('Contabo GmbH')
-    expect(text).toContain('infrastructures cloud sécurisées')
+    expect(JSON.stringify(notice)).not.toContain('Contabo GmbH')
   })
 })

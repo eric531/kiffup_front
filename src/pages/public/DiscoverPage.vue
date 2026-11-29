@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import {
@@ -250,29 +250,34 @@ function loadCities() {
     .catch(() => undefined)
 }
 
-// Active slide = the one filling the screen; more videos are loaded two slides before the end.
-let observer: IntersectionObserver | null = null
-function observe() {
-  observer?.disconnect()
-  observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          active.value = Number((entry.target as HTMLElement).dataset.index)
-        }
-      }
-    },
-    { root: scroller.value, threshold: 0.6 },
+// Active slide = the one filling the screen, computed from the scroll position once the swipe has
+// settled. (Safari on iPhone updates an IntersectionObserver late, or not at all, in this snapping
+// scroller: the next video never got its "play". Starting it after the swipe also avoids the frozen
+// picture of a video started during the scroll momentum.) More videos load two slides before the end.
+const SETTLE_MS = 120
+let settleTimer: ReturnType<typeof setTimeout> | undefined
+function updateActive() {
+  clearTimeout(settleTimer)
+  const el = scroller.value
+  if (!el || !el.clientHeight || videos.value.length === 0) return
+  const index = Math.min(
+    videos.value.length - 1,
+    Math.max(0, Math.round(el.scrollTop / el.clientHeight)),
   )
-  scroller.value?.querySelectorAll('[data-index]').forEach((el) => observer?.observe(el))
+  if (index !== active.value) active.value = index
 }
-watch(
-  () => videos.value.length,
-  async () => {
-    await nextTick()
-    observe()
-  },
-)
+function onScroll() {
+  clearTimeout(settleTimer)
+  settleTimer = setTimeout(updateActive, SETTLE_MS)
+}
+// Safari may also skip a scroll event: a light check every 250 ms catches up, once the scroll has
+// stopped moving (same position twice in a row).
+let lastTop = -1
+const watchdog = setInterval(() => {
+  const top = scroller.value?.scrollTop ?? -1
+  if (top === lastTop) updateActive()
+  lastTop = top
+}, 250)
 watch(active, (index) => {
   if (index >= videos.value.length - 3) loadMore()
 })
@@ -429,7 +434,8 @@ onMounted(async () => {
   if (inVitrine.value && pass) followPass(pass)
 })
 onBeforeUnmount(() => {
-  observer?.disconnect()
+  clearInterval(watchdog)
+  clearTimeout(settleTimer)
   clearTimeout(passTimer)
 })
 // Phones: the same bottom tab bar as the rest of the site.
@@ -511,6 +517,8 @@ const { tabs } = usePublicTabs()
     <!-- Feed -->
     <div
       ref="scroller"
+      @scroll.passive="onScroll"
+      @scrollend="updateActive"
       class="h-[calc(100dvh-var(--tabbar))] snap-y snap-mandatory overflow-y-scroll overscroll-contain"
     >
       <!-- The first of "À la une" comes back every few videos: the same video, another slide. -->
