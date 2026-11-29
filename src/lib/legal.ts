@@ -164,8 +164,8 @@ export const LEGAL_DOCUMENTS: Record<'terms' | 'privacy' | 'notice', () => Legal
           `${brand()} encourage les rencontres saines, authentiques et enrichissantes autour des loisirs, de la gastronomie et de la détente entre adultes consentants. Cependant, pour préserver la réputation de la plateforme et la sécurité de ses membres, des règles strictes s’appliquent sans exception :`,
           {
             list: [
-              'Sont strictement prohibés tout acte, toute offre ou sollicitation à caractère de prostitution, d’escorte ou de proxénétisme, ainsi que toute proposition de services sexuels rémunérés ou vénaux.',
-              'Sont formellement interdits les contenus pornographiques, explicites, vulgaires, dégradants, violents ou illicites.',
+              'Sont strictement prohibés tout acte, toute offre à caractère, d’escorte ',
+              // 'Sont formellement interdits les contenus pornographiques, explicites, vulgaires, dégradants, violents ou illicites.',
               'Tolérance zéro pour le harcèlement, les menaces, l’intimidation, les propos haineux ou discriminatoires, et l’atteinte à la vie privée.',
               'Interdiction absolue de toute tentative d’escroquerie financière, de chantage, d’extorsion ou d’usurpation d’identité.',
               'Interdiction d’accès stricte à tout mineur de moins de 18 ans.',
@@ -274,7 +274,7 @@ export const LEGAL_DOCUMENTS: Record<'terms' | 'privacy' | 'notice', () => Legal
             list: [
               'Préservation de l’anonymat : votre numéro de téléphone personnel, votre adresse et vos coordonnées privées ne sont jamais affichés publiquement ni partagés dans l’espace Vitrine ou le chat.',
               'Maîtrise de vos échanges : vous décidez librement avec qui engager la conversation et ce que vous souhaitez dévoiler de votre personne.',
-              'Tolérance zéro pour les dérives : sont strictement interdits et sanctionnés tout contenu ou échange lié à la prostitution, au proxénétisme, aux services sexuels rémunérés, à la pédopornographie, au harcèlement, au chantage, aux escroqueries financières ou aux discours de haine.',
+              'Tolérance zéro pour les dérives : sont strictement interdits et sanctionnés tout contenu ou échange lié à la pédopornographi, au harcèlement, au chantage, aux escroqueries financières ou aux discours de haine.',
               'Outils d’autodéfense et de signalement : chaque utilisateur dispose d’un bouton de signalement accessible sur chaque vidéo, profil ou message, ainsi que d’une option de blocage immédiat des correspondants indésirables.',
               'Modération réactive : les équipes de modération examinent avec diligence tout signalement afin de neutraliser rapidement les profils suspects et préserver un climat de confiance.',
             ],
