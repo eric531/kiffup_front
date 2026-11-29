@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { MessageCircle, Smartphone } from 'lucide-vue-next'
 import AuthScene from '@/components/AuthScene.vue'
+import LoginSwitch from '@/components/LoginSwitch.vue'
 import { useForm } from '@/composables/useForm'
 import { useAuthStore, type CustomerCodeSent } from '@/stores/auth'
 import { PHONE_COUNTRIES } from '@/types/booking'
@@ -73,6 +74,9 @@ function changeNumber() {
     "
     :icon="step === 'phone' ? Smartphone : MessageCircle"
   >
+    <template v-if="step === 'phone'" #before>
+      <LoginSwitch current="customer" />
+    </template>
     <form v-if="step === 'phone'" class="space-y-4" @submit.prevent="sendCode">
       <div v-if="error" class="alert-error">{{ error }}</div>
       <div>
@@ -153,11 +157,6 @@ function changeNumber() {
       <RouterLink :to="{ name: 'legal.privacy' }" class="font-semibold text-white hover:underline"
         >politique de confidentialité</RouterLink
       >. <br /><br />
-      Vous êtes partenaire ou administrateur ?
-      <RouterLink :to="{ name: 'login' }" class="font-semibold text-white hover:underline">
-        Espace partenaire
-      </RouterLink>
-      <br />
       Vous avez un établissement ?
       <RouterLink :to="{ name: 'become-partner' }" class="font-semibold text-white hover:underline">
         Devenir partenaire

@@ -50,28 +50,70 @@ const emit = defineEmits<{
 }>()
 
 const player = ref<HTMLVideoElement | null>(null)
+/** Play button shown: paused by the visitor, or autoplay refused. Follows the player's own events. */
 const paused = ref(false)
+/** Waiting for the network: a spinner instead of a frozen picture. */
+const buffering = ref(false)
 let completed = false
 let viewTimer: ReturnType<typeof setTimeout> | undefined
+let stallTimer: ReturnType<typeof setTimeout> | undefined
+let recovered = false
+// Each play request gets a number: a late answer to an older one (fast scrolling) is ignored, so
+// it can no longer show the play button over a video that is actually playing.
+let playToken = 0
 
 async function sync(active: boolean) {
   clearTimeout(viewTimer)
+  clearTimeout(stallTimer)
   const el = player.value
   if (!el) return
+  const token = ++playToken
   if (active) {
     paused.value = false
+    recovered = false
     try {
       await el.play()
-    } catch {
-      // Autoplay refused (rare when muted): the visitor taps to play.
-      paused.value = true
+    } catch (e) {
+      if (token !== playToken) return
+      // Autoplay refused (low-power mode…): the visitor taps to play. An interrupted request
+      // (AbortError) is not a refusal: the next one decides.
+      if (e instanceof DOMException && e.name === 'NotAllowedError') paused.value = true
     }
+    if (token !== playToken) return
     // A view counts after one second on screen, not while scrolling past.
     viewTimer = setTimeout(() => emit('viewed'), 1000)
   } else {
     el.pause()
     el.currentTime = 0
+    buffering.value = false
   }
+}
+
+// ─── What the player really does
+function onPlaying() {
+  paused.value = false
+  buffering.value = false
+  clearTimeout(stallTimer)
+}
+function onPause() {
+  // Only the active slide shows the play button; the others are paused by the feed.
+  if (props.active && player.value?.paused && !player.value.ended) paused.value = true
+}
+/** Waiting for data: spinner, and one restart if the video stays stuck (mobile networks, iPhone). */
+function onWaiting() {
+  if (!props.active) return
+  buffering.value = true
+  clearTimeout(stallTimer)
+  stallTimer = setTimeout(restart, 6000)
+}
+function restart() {
+  const el = player.value
+  if (!el || !props.active || recovered) return
+  recovered = true
+  const at = el.currentTime
+  el.load()
+  el.currentTime = at
+  el.play().catch(() => undefined)
 }
 // The slide already on screen when the feed opens plays at once; the others when they become active.
 watch(() => props.active, sync, { flush: 'post' })
@@ -87,6 +129,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   clearTimeout(viewTimer)
+  clearTimeout(stallTimer)
   document.removeEventListener('fullscreenchange', onFullscreenChange)
 })
 
@@ -115,12 +158,19 @@ function syncSound() {
 function togglePlay() {
   const el = player.value
   if (!el) return
+  // Stuck on loading: a tap restarts it rather than pausing a video that does not move.
+  if (buffering.value) {
+    recovered = false
+    restart()
+    return
+  }
   if (el.paused) {
-    el.play().catch(() => undefined)
     paused.value = false
+    el.play().catch((e) => {
+      if (e instanceof DOMException && e.name === 'NotAllowedError') paused.value = true
+    })
   } else {
     el.pause()
-    paused.value = true
   }
 }
 
@@ -159,6 +209,10 @@ const compact = (n: number) =>
         disablepictureinpicture
         @click="fullscreen || togglePlay()"
         @timeupdate="onTimeUpdate"
+        @playing="onPlaying"
+        @pause="onPause"
+        @waiting="onWaiting"
+        @stalled="onWaiting"
         @webkitendfullscreen="syncSound"
       />
       <!-- Vitrine: free videos of the day used up -->
@@ -175,6 +229,15 @@ const compact = (n: number) =>
           lieux.
         </p>
         <button type="button" class="btn-primary" @click="emit('pass')">Voir les formules</button>
+      </div>
+      <!-- Waiting for the network -->
+      <div
+        v-else-if="active && buffering && !paused"
+        class="pointer-events-none absolute inset-0 grid place-items-center"
+        role="status"
+        aria-label="Chargement de la vidéo"
+      >
+        <span class="size-12 animate-spin rounded-full border-4 border-white/25 border-t-white" />
       </div>
       <button
         v-else-if="paused && video.video_url"

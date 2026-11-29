@@ -12,6 +12,7 @@ defineProps<{ title: string; subtitle?: string; icon?: Component; wide?: boolean
   >
     <StageBackdrop intensity="soft" />
     <div class="relative mx-auto w-full" :class="wide ? 'max-w-lg' : 'max-w-md'">
+      <slot name="before" />
       <div class="mb-8 animate-fade-up text-center">
         <span
           v-if="icon"

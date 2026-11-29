@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useForm } from '@/composables/useForm'
 import { KeyRound, LogIn } from 'lucide-vue-next'
 import AuthScene from '@/components/AuthScene.vue'
+import LoginSwitch from '@/components/LoginSwitch.vue'
 import { PHONE_COUNTRIES } from '@/types/booking'
 
 const auth = useAuthStore()
@@ -54,12 +55,17 @@ async function confirmCode() {
 
 <template>
   <AuthScene
-    title="Connexion"
+    :title="step === 'credentials' ? 'Espace partenaire' : 'Connexion'"
     :subtitle="
-      step === 'credentials' ? 'Espace partenaire et back-office.' : 'Double authentification'
+      step === 'credentials'
+        ? 'Établissements partenaires et équipe KiffUp.'
+        : 'Double authentification'
     "
     :icon="step === 'credentials' ? LogIn : KeyRound"
   >
+    <template v-if="step === 'credentials'" #before>
+      <LoginSwitch current="partner" />
+    </template>
     <form v-if="step === 'credentials'" class="space-y-4" @submit.prevent="login">
       <div v-if="route.query.reset && !error" class="alert-success">
         Mot de passe enregistré. Vous pouvez vous connecter.
