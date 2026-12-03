@@ -18,6 +18,7 @@ import { usePublicTabs } from '@/composables/usePublicTabs'
 import DiscoverSlide from '@/components/discover/DiscoverSlide.vue'
 import DiscoverTeaser from '@/components/discover/DiscoverTeaser.vue'
 import CommentsSheet from '@/components/discover/CommentsSheet.vue'
+import InstallAppBanner from '@/components/InstallAppBanner.vue'
 import { loadTeasers, withTeasers, type FeedTeaser } from '@/lib/teasers'
 import PaymentMethodPicker from '@/components/PaymentMethodPicker.vue'
 import { api, ApiError } from '@/lib/api'
@@ -765,6 +766,9 @@ const { tabs } = usePublicTabs()
         </button>
       </div>
     </div>
+
+    <!-- Install the app: once a few videos were watched (not at the first look) -->
+    <InstallAppBanner v-if="active >= 3 && !commentsFor && !reportFor" />
 
     <CommentsSheet
       v-if="commentsFor"

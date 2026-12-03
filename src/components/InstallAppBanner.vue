@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Share, SquarePlus, X } from 'lucide-vue-next'
 import { useInstallApp } from '@/composables/useInstallApp'
+import { APP_NAME } from '@/lib/app'
 
-/** Phones: invitation to put KiffUp on the home screen, above the tab bar. */
+/** Phones: invitation to put this app (KiffUp Vidéo or KiffUp Réservation) on the home screen, above the tab bar. */
 const { showBanner, canPrompt, iosHint, install, dismiss } = useInstallApp()
 </script>
 
@@ -20,7 +21,7 @@ const { showBanner, canPrompt, iosHint, install, dismiss } = useInstallApp()
     >
       <img src="/icons/icon-192.png" alt="" class="size-11 shrink-0 rounded-2xl" />
       <div class="min-w-0 flex-1 text-sm">
-        <p class="font-semibold">Installe l’application KiffUp</p>
+        <p class="font-semibold">Installe l’application {{ APP_NAME }}</p>
         <p v-if="canPrompt" class="text-xs text-muted">
           Sur ton écran d’accueil, en plein écran, plus rapide.
         </p>

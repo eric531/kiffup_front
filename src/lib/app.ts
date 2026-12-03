@@ -63,6 +63,9 @@ export const APP_LABELS: Record<AppName, string> = {
   booking: 'KiffUp Réservation',
 }
 
+/** The name of this site's app, as installed on the phone ("KiffUp" for one site with both). */
+export const APP_NAME: string = APP === 'all' ? 'KiffUp' : APP_LABELS[APP]
+
 /**
  * Address of a page of the other app: on its own address when known, otherwise on this one in
  * preview mode (?app=…), which reloads the site as that app.
