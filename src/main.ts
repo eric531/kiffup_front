@@ -9,6 +9,15 @@ import { createHead } from '@unhead/vue/client'
 import App from './App.vue'
 import router from './router'
 import { vReveal } from './directives/reveal'
+import { APP } from './lib/app'
+
+// Two apps from one site (lib/app.ts): each one installs under its own name.
+if (APP !== 'all') {
+  document.querySelector('link[rel="manifest"]')?.setAttribute('href', `/manifest-${APP}.json`)
+  document
+    .querySelector('meta[name="apple-mobile-web-app-title"]')
+    ?.setAttribute('content', APP === 'video' ? 'KiffUp' : 'KiffUp Résa')
+}
 
 const app = createApp(App)
 

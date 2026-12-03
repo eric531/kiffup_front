@@ -30,7 +30,14 @@ export interface FeedVideo extends VideoMedia {
     contact: { chat?: boolean; call?: string; directions?: string }
   } | null
   /** "Voir l'offre / Réserver": a listing open for sale. */
-  offer: { id: number; title: string; price: number | null; unit: 'night' | 'day' | null } | null
+  /** The video's listing, or the partner's first one (from_partner: "Réserver chez …"). */
+  offer: {
+    id: number
+    title: string
+    price: number | null
+    unit: 'night' | 'day' | null
+    from_partner?: boolean
+  } | null
   likes: number
   shares: number
   /** Paid placement ("À la une" or boost), labelled as such (RG41, RG49). */

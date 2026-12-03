@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouteLocationRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { APP, hasApp, otherAppHref, routeApp } from '@/lib/app'
 import type { Role } from '@/types/identity'
 
 declare module 'vue-router' {
@@ -434,6 +435,14 @@ const router = createRouter({
 let pendingUser: Promise<unknown> | null = null
 
 router.beforeEach(async (to): Promise<RouteLocationRaw | boolean> => {
+  // KiffUp Vidéo: its home is the feed. A page of the other app opens in that app (lib/app.ts).
+  if (APP === 'video' && to.name === 'home' && !to.hash) return { name: 'discover', query: to.query }
+  const app = routeApp(to.name)
+  if (app && !hasApp(app)) {
+    window.location.assign(otherAppHref(app, to.fullPath))
+    return false
+  }
+
   const auth = useAuthStore()
   if (!auth.loaded) {
     pendingUser ??= auth.fetchUser().finally(() => (pendingUser = null))

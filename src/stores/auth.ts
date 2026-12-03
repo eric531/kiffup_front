@@ -1,4 +1,5 @@
 import { computed, ref } from 'vue'
+import { APP } from '@/lib/app'
 import { defineStore } from 'pinia'
 import { api, ApiError, ensureCsrfCookie } from '@/lib/api'
 import { disconnectRealtime } from '@/lib/realtime'
@@ -30,7 +31,8 @@ export const useAuthStore = defineStore('auth', () => {
   /** Where a user lands after logging in. */
   const homeRoute = computed(() => {
     if (isStaff.value) return { name: 'admin.dashboard' }
-    if (isPartner.value) return { name: 'partner.dashboard' }
+    // KiffUp Vidéo: the partner lands on its videos (the dashboard is about bookings).
+    if (isPartner.value) return { name: APP === 'video' ? 'partner.videos' : 'partner.dashboard' }
     if (isCustomer.value) return { name: 'account' }
     return { name: 'home' }
   })

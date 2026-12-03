@@ -84,6 +84,18 @@ function preview(conversation: ConversationSummary): string {
             >
               Pass requis
             </span>
+            <!-- Partner and team: the app the customer wrote from -->
+            <span
+              v-if="side !== 'customer' && conversation.app"
+              class="chip shrink-0 text-[11px]"
+              :class="
+                conversation.app === 'video'
+                  ? 'bg-violet-50 text-violet-700'
+                  : 'bg-sky-50 text-sky-700'
+              "
+            >
+              {{ conversation.app === 'video' ? 'Vidéo' : 'Réservation' }}
+            </span>
           </span>
         </span>
       </RouterLink>

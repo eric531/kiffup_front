@@ -176,6 +176,8 @@ async function logout() {
     <main
       class="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 pt-6 pb-[calc(1.5rem+var(--tabbar))] lg:px-10 lg:py-8"
     >
+      <!-- A message above every page of the area (partner not open on this app…) -->
+      <slot name="notice" />
       <RouterView v-slot="{ Component: page, route: r }">
         <Transition name="page" mode="out-in">
           <component :is="page" :key="r.meta.shellKey ?? r.path" />

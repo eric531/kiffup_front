@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { hasApp } from '@/lib/app'
 import { computed, reactive, ref, watch } from 'vue'
 import { BadgeCheck, FileText, LocateFixed, Store, Trash2, Upload, Wallet } from 'lucide-vue-next'
 import { api, ApiError } from '@/lib/api'
@@ -24,7 +25,7 @@ const toast = useToast()
  * checked by the team before the first withdrawal. Name, activity, phone and email stay with the team.
  */
 const { partner, load } = usePartnerProfile()
-const bookable = computed(() => partner.value?.booking_enabled === true)
+const bookable = computed(() => partner.value?.booking_enabled === true && hasApp('booking'))
 
 // ─── Establishment
 const fields = reactive({ city: '', address: '', description: '', contact_name: '' })

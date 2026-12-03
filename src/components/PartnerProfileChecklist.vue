@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { hasApp } from '@/lib/app'
 import { computed } from 'vue'
 import { CircleCheck, Circle, ClipboardList } from 'lucide-vue-next'
 import type { Partner } from '@/types/catalog'
@@ -10,7 +11,8 @@ import type { Partner } from '@/types/catalog'
 const props = defineProps<{ partner: Partner }>()
 
 const steps = computed(() => {
-  const bookable = props.partner.booking_enabled
+  // Payout number and documents: KiffUp Réservation only (lib/app.ts).
+  const bookable = props.partner.booking_enabled && hasApp('booking')
   return [
     {
       label: 'Ville et adresse de votre établissement',

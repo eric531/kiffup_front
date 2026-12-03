@@ -4,6 +4,8 @@
  * - Errors are RFC 9457 Problem Details, exposed as ApiError.
  */
 
+import { APP } from '@/lib/app'
+
 const BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
 export interface ProblemDetails {
@@ -108,6 +110,8 @@ export async function request<T = unknown>(
   }
   const xsrf = readCookie('XSRF-TOKEN')
   if (xsrf) headers['X-XSRF-TOKEN'] = xsrf
+  // KiffUp Vidéo or KiffUp Réservation (lib/app.ts): where a conversation was started from.
+  if (APP !== 'all') headers['X-KiffUp-App'] = APP
   const isFormData = options.body instanceof FormData
   // FormData (file uploads): the browser sets the multipart boundary itself.
   if (options.body !== undefined && !isFormData) headers['Content-Type'] = 'application/json'

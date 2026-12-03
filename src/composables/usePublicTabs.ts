@@ -1,6 +1,7 @@
 import { computed } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import { CalendarCheck, Clapperboard, House, MessagesSquare, UserRound } from 'lucide-vue-next'
+import { hasApp } from '@/lib/app'
 import { useAuthStore } from '@/stores/auth'
 import { useMessagingStore } from '@/stores/messaging'
 import type { NavItem } from '@/types/navigation'
@@ -20,9 +21,13 @@ export function usePublicTabs() {
     return { to: { name: 'customer-login' }, label: 'Se connecter' }
   })
 
+  // KiffUp Vidéo: the feed is home, "Réserver" opens KiffUp Réservation. KiffUp Réservation: no video
+  // tab. One site with both (before the split): every tab.
   const tabs = computed<NavItem[]>(() => [
-    { label: 'Accueil', to: { name: 'home' }, icon: House },
-    { label: 'Découvrir', to: { name: 'discover' }, icon: Clapperboard, prefix: true },
+    ...(hasApp('booking') ? [{ label: 'Accueil', to: { name: 'home' }, icon: House }] : []),
+    ...(hasApp('video')
+      ? [{ label: 'Découvrir', to: { name: 'discover' }, icon: Clapperboard, prefix: true }]
+      : []),
     { label: 'Réserver', to: { name: 'stays' }, icon: CalendarCheck, prefix: true },
     ...(auth.isCustomer
       ? [

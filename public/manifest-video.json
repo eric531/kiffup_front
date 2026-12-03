@@ -1,0 +1,71 @@
+{
+  "name": "KiffUp Vidéo",
+  "short_name": "KiffUp",
+  "description": "Les lieux qui font kiffer, en vidéo : plages, spas, restos, soirées. Regarde, like, partage et écris-leur.",
+  "lang": "fr",
+  "dir": "ltr",
+  "id": "/?app=video",
+  "start_url": "/decouvrir?source=app&app=video",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07060f",
+  "theme_color": "#0e0c1d",
+  "categories": [
+    "travel",
+    "entertainment",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Vitrine",
+      "short_name": "Vitrine",
+      "url": "/decouvrir/vitrine?source=app",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Mes messages",
+      "short_name": "Messages",
+      "url": "/compte/messages?source=app",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

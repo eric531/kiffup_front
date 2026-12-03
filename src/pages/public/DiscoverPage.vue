@@ -16,6 +16,8 @@ import BrandLogo from '@/components/BrandLogo.vue'
 import MobileTabBar from '@/components/MobileTabBar.vue'
 import { usePublicTabs } from '@/composables/usePublicTabs'
 import DiscoverSlide from '@/components/discover/DiscoverSlide.vue'
+import DiscoverTeaser from '@/components/discover/DiscoverTeaser.vue'
+import { loadTeasers, withTeasers, type FeedTeaser } from '@/lib/teasers'
 import PaymentMethodPicker from '@/components/PaymentMethodPicker.vue'
 import { api, ApiError } from '@/lib/api'
 import { rememberDiscoveryOrigin } from '@/lib/discoveryOrigin'
@@ -58,7 +60,16 @@ const CATEGORIES: PartnerType[] = [
   'residence',
 ]
 
-const current = computed(() => videos.value[active.value] ?? null)
+// KiffUp Réservation teasers between the videos of the main feed (never in Vitrine).
+const teasers = ref<FeedTeaser[]>([])
+const teaserEvery = ref(0)
+const slides = computed(() =>
+  withTeasers(videos.value, inVitrine.value ? [] : teasers.value, teaserEvery.value),
+)
+const current = computed(() => {
+  const slide = slides.value[active.value]
+  return slide?.kind === 'video' ? slide.video : null
+})
 // "Vitrine" (RG53): the Vitrine partners' videos.
 const inVitrine = ref(!!props.vitrine)
 useHead({
@@ -183,7 +194,11 @@ async function loadMore() {
   loading.value = true
   failed.value = false
   try {
-    const response = await api.get<{ data: FeedVideo[]; next_cursor: string | null }>(
+    const response = await api.get<{
+      data: FeedVideo[]
+      next_cursor: string | null
+      meta?: { teaser_every?: number }
+    }>(
       '/api/v1/public/discovery/feed',
       {
         city: city.value || undefined,
@@ -194,6 +209,7 @@ async function loadMore() {
       },
     )
     videos.value = [...videos.value, ...response.data]
+    teaserEvery.value = response.meta?.teaser_every ?? 0
     nextCursor.value = response.next_cursor
     finished.value = response.next_cursor === null
   } catch {
@@ -259,9 +275,9 @@ let settleTimer: ReturnType<typeof setTimeout> | undefined
 function updateActive() {
   clearTimeout(settleTimer)
   const el = scroller.value
-  if (!el || !el.clientHeight || videos.value.length === 0) return
+  if (!el || !el.clientHeight || slides.value.length === 0) return
   const index = Math.min(
-    videos.value.length - 1,
+    slides.value.length - 1,
     Math.max(0, Math.round(el.scrollTop / el.clientHeight)),
   )
   if (index !== active.value) active.value = index
@@ -279,7 +295,7 @@ const watchdog = setInterval(() => {
   lastTop = top
 }, 250)
 watch(active, (index) => {
-  if (index >= videos.value.length - 3) loadMore()
+  if (index >= slides.value.length - 3) loadMore()
 })
 
 function track(video: FeedVideo, type: 'view' | 'complete' | 'share' | 'contact' | 'offer') {
@@ -429,6 +445,7 @@ function back() {
 }
 
 onMounted(async () => {
+  loadTeasers().then((list) => (teasers.value = list))
   await reset()
   if (inVitrine.value && route.query.formules) passOpen.value = true
   const pass = str(route.query.pass)
@@ -523,24 +540,26 @@ const { tabs } = usePublicTabs()
       class="h-[calc(100dvh-var(--tabbar))] snap-y snap-mandatory overflow-y-scroll overscroll-contain"
     >
       <!-- The first of "À la une" comes back every few videos: the same video, another slide. -->
-      <div v-for="(video, index) in videos" :key="`${index}-${video.id}`" :data-index="index">
+      <div v-for="(slide, index) in slides" :key="slide.key" :data-index="index">
+        <DiscoverTeaser v-if="slide.kind === 'teaser'" :teaser="slide.teaser" />
         <DiscoverSlide
-          :video="video"
+          v-else
+          :video="slide.video"
           :active="index === active"
           :preload="index === active + 1"
           :muted="muted"
-          :pass-required="passRequired && video.vitrine"
+          :pass-required="passRequired && slide.video.vitrine"
           :blocked="blocked"
           @pass="passOpen = true"
-          @like="like(video)"
-          @favorite="favorite(video)"
-          @share="share(video)"
-          @report="openReport(video)"
-          @contact="track(video, 'contact')"
-          @chat="chat(video)"
-          @offer="openOffer(video)"
-          @viewed="track(video, 'view')"
-          @completed="track(video, 'complete')"
+          @like="like(slide.video)"
+          @favorite="favorite(slide.video)"
+          @share="share(slide.video)"
+          @report="openReport(slide.video)"
+          @contact="track(slide.video, 'contact')"
+          @chat="chat(slide.video)"
+          @offer="openOffer(slide.video)"
+          @viewed="track(slide.video, 'view')"
+          @completed="track(slide.video, 'complete')"
           @toggle-sound="muted = !muted"
         />
       </div>

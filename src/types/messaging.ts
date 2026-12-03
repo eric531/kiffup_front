@@ -25,6 +25,8 @@ export interface ChatMessage {
 
 export interface ConversationSummary {
   id: number
+  /** The app the customer started it from (null: before the two apps). */
+  app?: 'video' | 'booking' | null
   partner: {
     id: number
     name: string
