@@ -21,14 +21,16 @@ export function usePublicTabs() {
     return { to: { name: 'customer-login' }, label: 'Se connecter' }
   })
 
-  // KiffUp Vidéo: the feed is home, "Réserver" opens KiffUp Réservation. KiffUp Réservation: no video
-  // tab. One site with both (before the split): every tab.
+  // KiffUp Vidéo: the feed is home; booking starts from a video linked to an offer ("Réserver" on the
+  // video), no "Réserver" tab. KiffUp Réservation: no video tab. One site with both: every tab.
   const tabs = computed<NavItem[]>(() => [
     ...(hasApp('booking') ? [{ label: 'Accueil', to: { name: 'home' }, icon: House }] : []),
     ...(hasApp('video')
       ? [{ label: 'Découvrir', to: { name: 'discover' }, icon: Clapperboard, prefix: true }]
       : []),
-    { label: 'Réserver', to: { name: 'stays' }, icon: CalendarCheck, prefix: true },
+    ...(hasApp('booking')
+      ? [{ label: 'Réserver', to: { name: 'stays' }, icon: CalendarCheck, prefix: true }]
+      : []),
     ...(auth.isCustomer
       ? [
           {

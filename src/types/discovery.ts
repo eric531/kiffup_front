@@ -30,14 +30,8 @@ export interface FeedVideo extends VideoMedia {
     contact: { chat?: boolean; call?: string; directions?: string }
   } | null
   /** "Voir l'offre / Réserver": a listing open for sale. */
-  /** The video's listing, or the partner's first one (from_partner: "Réserver chez …"). */
-  offer: {
-    id: number
-    title: string
-    price: number | null
-    unit: 'night' | 'day' | null
-    from_partner?: boolean
-  } | null
+  /** The listing the partner linked the video to: "Réserver" opens its booking form. */
+  offer: { id: number; title: string; price: number | null; unit: 'night' | 'day' | null } | null
   likes: number
   /** Visible comments (KiffUp Vidéo). */
   comments?: number

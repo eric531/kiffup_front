@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import {
@@ -140,6 +140,19 @@ async function load() {
     else failed.value = true
   } finally {
     loading.value = false
+  }
+  // From "Réserver" on a video (…#reserver): straight to the booking form, once it is on the page
+  // (after the page transition; checked for up to 3 seconds).
+  if (route.hash === '#reserver' && listing.value) {
+    await nextTick()
+    for (let i = 0; i < 30; i++) {
+      const form = document.getElementById('reserver')
+      if (form) {
+        window.scrollTo({ top: form.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' })
+        break
+      }
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
   }
 }
 

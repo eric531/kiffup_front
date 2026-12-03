@@ -16,8 +16,7 @@ import {
   Share2,
   ShoppingBag,
 } from 'lucide-vue-next'
-import { formatXof } from '@/lib/format'
-import { PARTNER_TYPE_LABELS, perUnitSuffix } from '@/types/catalog'
+import { PARTNER_TYPE_LABELS } from '@/types/catalog'
 import type { FeedVideo } from '@/types/discovery'
 
 /**
@@ -271,7 +270,7 @@ const compact = (n: number) =>
 
       <!-- Right column: reactions -->
       <div
-        class="absolute right-3 bottom-36 flex flex-col items-center gap-5 text-white sm:bottom-40"
+        class="absolute right-3 bottom-32 flex flex-col items-center gap-4 text-white sm:bottom-40 [@media(max-height:760px)]:gap-2.5 [@media(max-height:700px)]:bottom-6 [@media(max-height:700px)]:gap-2"
       >
         <button
           type="button"
@@ -313,6 +312,21 @@ const compact = (n: number) =>
           <Flag class="size-6" />
           <span>Signaler</span>
         </button>
+        <!-- Video linked to an offer: straight to its booking form (KiffUp Réservation) -->
+        <RouterLink
+          v-if="video.offer"
+          :to="{ name: 'stay', params: { listingId: video.offer.id }, hash: '#reserver' }"
+          class="discover-action"
+          :aria-label="`Réserver : ${video.offer.title}`"
+          @click="emit('offer')"
+        >
+          <span
+            class="grid size-11 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-pink-600 shadow-lg shadow-brand-900/40"
+          >
+            <ShoppingBag class="size-6" />
+          </span>
+          <span>Réserver</span>
+        </RouterLink>
       </div>
 
       <!-- Bottom: partner, caption, contacts, listing -->
@@ -377,23 +391,6 @@ const compact = (n: number) =>
             <Navigation class="size-4" /> Itinéraire
           </a>
         </div>
-        <RouterLink
-          v-if="video.offer"
-          :to="{ name: 'stay', params: { listingId: video.offer.id } }"
-          class="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 text-ink shadow-lg"
-          @click="emit('offer')"
-        >
-          <span class="min-w-0">
-            <span class="block truncate text-sm font-semibold">{{ video.offer.title }}</span>
-            <span v-if="video.offer.price" class="text-xs text-muted">
-              dès {{ formatXof(video.offer.price) }}
-              {{ video.offer.unit ? perUnitSuffix(video.offer.unit) : '' }}
-            </span>
-          </span>
-          <span class="btn-primary shrink-0 px-4 py-2 text-sm">
-            <ShoppingBag class="size-4" /> Réserver
-          </span>
-        </RouterLink>
       </div>
 
       <div

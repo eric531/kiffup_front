@@ -30,8 +30,17 @@ const router = createRouter({
     // Hash links (#evenements…): wait for the page transition, then clear the fixed header.
     if (to.hash) {
       const delay = to.path === from.path ? 0 : 350
+      // A page that loads its content first (an offer's "#reserver") scrolls there itself.
       return new Promise((resolve) =>
-        setTimeout(() => resolve({ el: to.hash, top: 72, behavior: 'smooth' }), delay),
+        setTimeout(
+          () =>
+            resolve(
+              document.getElementById(to.hash.slice(1))
+                ? { el: to.hash, top: 72, behavior: 'smooth' }
+                : false,
+            ),
+          delay,
+        ),
       )
     }
     return { top: 0 }
