@@ -41,6 +41,9 @@ import {
   type VideoStatus,
 } from '@/types/discovery'
 
+import { useToast } from '@/composables/useToast'
+
+const toast = useToast()
 /** "Mes vidéos" (V3): publish 30-second videos in "Découvrir", follow their review and stats. */
 interface Limits {
   max_duration_seconds: number
@@ -176,6 +179,7 @@ async function send() {
     clearFile()
     if (fileInput.value) fileInput.value.value = ''
     uploaded.value = true
+    toast.success('Vidéo envoyée : elle sera visible dans Découvrir dès sa validation.')
     pollProcessing()
   } catch (e) {
     if (e instanceof ApiError) {
@@ -462,10 +466,6 @@ onMounted(() => {
         <h2 class="section-title flex items-center gap-2">
           <Upload class="size-5 text-brand-600" /> Publier une vidéo
         </h2>
-        <div v-if="uploaded" class="alert-success">
-          Vidéo envoyée. Elle sera visible dans Découvrir dès sa validation : vous serez prévenu par
-          WhatsApp.
-        </div>
         <div v-if="limitReached" class="alert-info">
           Vous avez atteint la limite de {{ limits.max_videos }} vidéos. Supprimez-en une pour en
           publier une nouvelle.

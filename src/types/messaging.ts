@@ -39,6 +39,8 @@ export interface ConversationSummary {
   /** The other side has read my messages up to this id ("Lu"). */
   other_read_id: number | null
   blocked: boolean
+  /** Customer side: a Vitrine place and no running Pass Vitrine, the customer can read, not answer. */
+  pass_required?: boolean
   reported: boolean
   report?: { by: MessagingSide; reason: string; at: string; closed_at: string | null } | null
 }

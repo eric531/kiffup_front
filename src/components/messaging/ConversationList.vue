@@ -78,6 +78,12 @@ function preview(conversation: ConversationSummary): string {
             >
               Fermée
             </span>
+            <span
+              v-else-if="side === 'customer' && conversation.pass_required"
+              class="chip shrink-0 bg-amber-50 text-[11px] text-amber-800"
+            >
+              Pass requis
+            </span>
           </span>
         </span>
       </RouterLink>

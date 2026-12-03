@@ -430,6 +430,7 @@ function back() {
 
 onMounted(async () => {
   await reset()
+  if (inVitrine.value && route.query.formules) passOpen.value = true
   const pass = str(route.query.pass)
   if (inVitrine.value && pass) followPass(pass)
 })

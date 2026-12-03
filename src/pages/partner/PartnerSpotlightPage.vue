@@ -9,6 +9,9 @@ import { api, ApiError } from '@/lib/api'
 import { countdownTo, formatXof } from '@/lib/format'
 import type { ManagedVideo, Purchase, SpotlightState } from '@/types/discovery'
 
+import { useToast } from '@/composables/useToast'
+
+const toast = useToast()
 /**
  * "À la une" (V3, lot F5, RG49): the daily auction for the top of Découvrir. The partner sees the
  * ranking (amounts only), its place, and adds to its total of the day with Mobile Money.
@@ -124,6 +127,7 @@ async function switchVideo() {
       })
     ).data
     switched.value = true
+    toast.success('Vidéo changée, sans nouveau paiement.')
   } catch (e) {
     payError.value =
       e instanceof ApiError
@@ -256,7 +260,6 @@ onBeforeUnmount(() => {
 
           <form v-if="state.enabled && state.available" class="space-y-5" @submit.prevent="pay">
             <div v-if="payError" class="alert-error">{{ payError }}</div>
-            <div v-if="switched" class="alert-success">Vidéo changée, sans nouveau paiement.</div>
 
             <fieldset>
               <legend class="label">Vidéo à mettre à la une</legend>

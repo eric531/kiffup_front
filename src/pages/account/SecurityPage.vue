@@ -6,6 +6,9 @@ import { useAuthStore } from '@/stores/auth'
 import { useForm } from '@/composables/useForm'
 import StageBackdrop from '@/components/StageBackdrop.vue'
 
+import { useToast } from '@/composables/useToast'
+
+const toast = useToast()
 const auth = useAuthStore()
 const route = useRoute()
 
@@ -99,6 +102,7 @@ async function updatePassword() {
   })
   if (done) {
     passwordUpdated.value = true
+    toast.success('Mot de passe mis à jour.')
     currentPassword.value = newPassword.value = newPasswordConfirmation.value = ''
   }
 }
@@ -227,7 +231,6 @@ async function updatePassword() {
       <!-- Password -->
       <form class="card space-y-4" @submit.prevent="updatePassword">
         <h2 class="font-semibold">Changer de mot de passe</h2>
-        <div v-if="passwordUpdated" class="alert-success">Mot de passe mis à jour.</div>
         <div v-if="passwordForm.error.value" class="alert-error">
           {{ passwordForm.error.value }}
         </div>

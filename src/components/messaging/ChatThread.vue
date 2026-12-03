@@ -466,7 +466,10 @@ async function deliver(item: OutgoingMessage) {
   } catch (e) {
     item.status = 'failed'
     item.progress = null
-    if (e instanceof ApiError && e.status === 402) emit('passRequired')
+    if (e instanceof ApiError && e.status === 402) {
+      if (conversation.value) conversation.value.pass_required = true
+      emit('passRequired')
+    }
     if (e instanceof ApiError && e.status === 403 && conversation.value)
       conversation.value.blocked = true
     item.error =
@@ -898,6 +901,24 @@ function bubbleShape(row: Row): string {
           Rouvrir
         </button>
       </template>
+    </div>
+
+    <!-- Vitrine place, pass ended: the customer reads but cannot answer until it takes the pass again -->
+    <div
+      v-else-if="side === 'customer' && conversation?.pass_required"
+      class="border-t border-stone-200 bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-center"
+    >
+      <p class="text-sm text-stone-700">
+        Ton Pass Vitrine est terminé : reprends-le pour répondre à
+        <strong>{{ conversation.partner?.name ?? 'ce lieu' }}</strong
+        >.
+      </p>
+      <RouterLink
+        :to="{ name: 'discover-vitrine', query: { formules: '1' } }"
+        class="btn-primary mt-2 px-5 py-2.5 text-sm"
+      >
+        Reprendre mon pass
+      </RouterLink>
     </div>
 
     <!-- Composer -->

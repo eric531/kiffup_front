@@ -5,6 +5,7 @@ import { useHead } from '@unhead/vue'
 import { useAuthStore } from '@/stores/auth'
 import { useMessagingStore } from '@/stores/messaging'
 import RouteProgress from '@/components/RouteProgress.vue'
+import ToastStack from '@/components/ToastStack.vue'
 // Installed app (PWA): listens to the browser's install offer from the first page.
 import '@/composables/useInstallApp'
 
@@ -32,4 +33,5 @@ useHead({
 <template>
   <RouteProgress />
   <RouterView />
+  <ToastStack />
 </template>

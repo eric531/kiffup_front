@@ -31,6 +31,9 @@ import {
 } from '@/types/catalog'
 import type { Paginated } from '@/types/identity'
 
+import { useToast } from '@/composables/useToast'
+
+const toast = useToast()
 /**
  * A partner's listing, bookable all year per night, per day or per session.
  * Back-office: every field, the decision on the listings created by the partners (V3, lot F6).
@@ -206,6 +209,7 @@ async function save() {
   } else {
     fill(result.data)
     saved.value = true
+    toast.success('Modifications enregistrées.')
   }
 }
 
@@ -350,7 +354,6 @@ async function decide(approve: boolean) {
     <form v-else class="card grid gap-5 p-6 sm:grid-cols-2 sm:p-8" @submit.prevent="save">
       <fieldset :disabled="readOnly" class="contents">
         <div v-if="form.error.value" class="alert-error sm:col-span-2">{{ form.error.value }}</div>
-        <div v-if="saved" class="alert-success sm:col-span-2">Modifications enregistrées.</div>
 
         <FormField
           v-if="isAdmin"

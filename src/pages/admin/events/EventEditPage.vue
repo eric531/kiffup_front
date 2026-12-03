@@ -17,6 +17,9 @@ import { CalendarDays, ExternalLink, ImagePlus, Trash2 } from 'lucide-vue-next'
 import PageHeader from '@/components/PageHeader.vue'
 import EventProposalsPanel from '@/components/EventProposalsPanel.vue'
 
+import { useToast } from '@/composables/useToast'
+
+const toast = useToast()
 const props = defineProps<{ id?: string }>()
 const router = useRouter()
 
@@ -113,6 +116,7 @@ async function save() {
   } else {
     fill(result.data)
     saved.value = true
+    toast.success('Modifications enregistrées.')
   }
 }
 
@@ -169,7 +173,6 @@ watch(() => props.id, load, { immediate: true })
     <FormSkeleton v-if="loadingRecord" :fields="8" />
     <form v-else class="card grid gap-5 p-6 sm:grid-cols-2 sm:p-8" @submit.prevent="save">
       <div v-if="form.error.value" class="alert-error sm:col-span-2">{{ form.error.value }}</div>
-      <div v-if="saved" class="alert-success sm:col-span-2">Modifications enregistrées.</div>
 
       <FormField
         label="Nom de l'événement"

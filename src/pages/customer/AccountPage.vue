@@ -27,6 +27,9 @@ import { formatSessionDate } from '@/lib/sessions'
 import { durationLabel, type Listing } from '@/types/catalog'
 import type { Paginated, Resource, User } from '@/types/identity'
 
+import { useToast } from '@/composables/useToast'
+
+const toast = useToast()
 /** Customer account (V3): bookings (also those made before signing up), favorites, profile. */
 const messaging = useMessagingStore()
 const auth = useAuthStore()
@@ -139,6 +142,7 @@ async function saveProfile() {
   if (!response) return
   auth.user = response.data
   profileSaved.value = true
+  toast.success('Profil enregistré.')
 }
 
 async function logout() {
@@ -311,7 +315,6 @@ watch(
           Bienvenue sur KiffUp ! Indique ton nom : il remplira tes prochaines réservations.
         </div>
         <form class="card space-y-4 p-5 sm:p-6" @submit.prevent="saveProfile">
-          <div v-if="profileSaved" class="alert-success">Profil enregistré.</div>
           <div v-if="profileForm.error.value" class="alert-error">
             {{ profileForm.error.value }}
           </div>

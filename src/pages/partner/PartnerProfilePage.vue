@@ -14,6 +14,9 @@ import {
   type PayoutMethod,
 } from '@/types/catalog'
 
+import { useToast } from '@/composables/useToast'
+
+const toast = useToast()
 /**
  * "Ma fiche": the partner completes its record once its account is active (short "Devenir
  * partenaire" request): city, address, presentation, position; for a bookable partner, the mobile
@@ -89,6 +92,7 @@ async function save() {
   if (!result) return
   partner.value = result.data
   saved.value = true
+  toast.success('Fiche enregistrée.')
 }
 
 // ─── Payout number (mobile money only; a bank account is set by the team)
@@ -130,6 +134,7 @@ async function confirmPayout() {
   payoutStep.value = 'idle'
   changingPayout.value = false
   payoutSaved.value = true
+  toast.success('Numéro enregistré : vos prochains retraits seront envoyés sur ce compte.')
 }
 
 // ─── Verification documents
@@ -205,7 +210,6 @@ async function removeDocument(index: number) {
             codes de confirmation sont envoyés sur ce numéro.
           </p>
         </div>
-        <div v-if="saved" class="alert-success sm:col-span-2">Fiche enregistrée.</div>
         <div v-if="form.error.value" class="alert-error sm:col-span-2">{{ form.error.value }}</div>
 
         <FormField label="Ville" for="city" :error="form.fieldError('city')">
@@ -276,9 +280,6 @@ async function removeDocument(index: number) {
         <h2 class="section-title flex items-center gap-2">
           <Wallet class="size-5 text-brand-600" /> Numéro de retrait
         </h2>
-        <div v-if="payoutSaved" class="alert-success">
-          Numéro enregistré : vos prochains retraits seront envoyés sur ce compte.
-        </div>
         <p class="text-sm">
           <template v-if="partner.payout_method && partner.payout_account">
             Vos retraits sont envoyés sur

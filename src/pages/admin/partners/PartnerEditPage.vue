@@ -31,6 +31,9 @@ import {
 import OpeningHoursEditor from '@/components/OpeningHoursEditor.vue'
 import PageHeader from '@/components/PageHeader.vue'
 
+import { useToast } from '@/composables/useToast'
+
+const toast = useToast()
 const props = defineProps<{ id?: string }>()
 const router = useRouter()
 
@@ -81,6 +84,7 @@ async function saveHours() {
   if (!result) return
   fill(result.data)
   hoursSaved.value = true
+  toast.success('Horaires enregistrés.')
 }
 
 function fill(data: Partner) {
@@ -151,6 +155,7 @@ async function save() {
   } else {
     fill(result.data)
     saved.value = true
+    toast.success('Modifications enregistrées.')
   }
 }
 
@@ -165,6 +170,9 @@ async function createAccount() {
   if (result) {
     partner.value = result.data
     accountCreated.value = true
+    toast.success(
+      'Compte créé : le partenaire a reçu un message WhatsApp pour choisir son mot de passe.',
+    )
   }
 }
 
@@ -184,6 +192,7 @@ async function saveLogin() {
     partner.value = result.data
     editedLogin.id = 0
     accountSaved.value = true
+    toast.success('Identifiants enregistrés : le partenaire se connecte avec ce numéro.')
   }
 }
 
@@ -214,7 +223,6 @@ watch(() => props.id, load, { immediate: true })
     <FormSkeleton v-if="loadingRecord" :fields="10" />
     <form v-else class="card grid gap-5 p-6 sm:grid-cols-2 sm:p-8" @submit.prevent="save">
       <div v-if="form.error.value" class="alert-error sm:col-span-2">{{ form.error.value }}</div>
-      <div v-if="saved" class="alert-success sm:col-span-2">Modifications enregistrées.</div>
 
       <FormField label="Nom" for="name" :error="form.fieldError('name')">
         <input id="name" v-model="fields.name" class="input" required />
@@ -351,7 +359,6 @@ watch(() => props.id, load, { immediate: true })
         Les clients demandent une séance uniquement pendant ces horaires. Le partenaire peut aussi
         les modifier depuis son espace (« Mes horaires »).
       </p>
-      <div v-if="hoursSaved" class="alert-success">Horaires enregistrés.</div>
       <div v-if="hoursForm.error.value" class="alert-error">{{ hoursForm.error.value }}</div>
       <OpeningHoursEditor
         v-model:hours="hours"
@@ -426,12 +433,6 @@ watch(() => props.id, load, { immediate: true })
       <h2 class="section-title flex items-center gap-2">
         <KeyRound class="size-5 text-brand-600" /> Compte de connexion
       </h2>
-      <div v-if="accountCreated" class="alert-success">
-        Compte créé : le partenaire a reçu un message WhatsApp pour choisir son mot de passe.
-      </div>
-      <div v-if="accountSaved" class="alert-success">
-        Identifiants enregistrés : le partenaire se connecte maintenant avec ce numéro.
-      </div>
 
       <ul v-if="partner.accounts.length" class="space-y-2">
         <li

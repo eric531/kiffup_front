@@ -9,6 +9,9 @@ import OpeningHoursEditor from '@/components/OpeningHoursEditor.vue'
 import FormSkeleton from '@/components/FormSkeleton.vue'
 import type { OpeningRange, Partner } from '@/types/catalog'
 
+import { useToast } from '@/composables/useToast'
+
+const toast = useToast()
 /** The partner keeps its opening hours and closing days up to date (V3, lot F4). */
 const { partner, load } = usePartnerProfile()
 const hours = ref<OpeningRange[]>([])
@@ -37,6 +40,7 @@ async function save() {
   if (!result) return
   partner.value = result.data
   saved.value = true
+  toast.success('Horaires enregistrés.')
 }
 </script>
 
@@ -50,7 +54,6 @@ async function save() {
 
     <FormSkeleton v-if="!partner" :fields="4" class="max-w-2xl" />
     <form v-else class="card max-w-2xl space-y-5 p-6" @submit.prevent="save">
-      <div v-if="saved" class="alert-success">Horaires enregistrés.</div>
       <div v-if="form.error.value" class="alert-error">{{ form.error.value }}</div>
       <p v-if="partner && !hours.length" class="alert-info">
         Aucun jour d'ouverture : vos séances ne peuvent pas être demandées tant que vous n'avez pas

@@ -9,6 +9,9 @@ import { History, Save, Settings } from 'lucide-vue-next'
 import PageHeader from '@/components/PageHeader.vue'
 import ListSkeleton from '@/components/ListSkeleton.vue'
 
+import { useToast } from '@/composables/useToast'
+
+const toast = useToast()
 const settings = ref<Setting[]>([])
 const values = ref<Record<string, unknown>>({})
 const history = ref<SettingChange[]>([])
@@ -104,6 +107,7 @@ async function save() {
   if (result) {
     load(result.data)
     saved.value = true
+    toast.success('Paramètres enregistrés. Ils s’appliquent immédiatement.')
     await loadHistory()
   }
 }
@@ -117,9 +121,6 @@ async function save() {
       :icon="Settings"
     />
 
-    <div v-if="saved" class="alert-success">
-      Paramètres enregistrés. Ils s'appliquent immédiatement.
-    </div>
     <div v-if="form.error.value" class="alert-error">{{ form.error.value }}</div>
     <ListSkeleton v-if="loading && settings.length === 0" :rows="3" />
 
