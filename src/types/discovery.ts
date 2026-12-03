@@ -39,6 +39,8 @@ export interface FeedVideo extends VideoMedia {
     from_partner?: boolean
   } | null
   likes: number
+  /** Visible comments (KiffUp Vidéo). */
+  comments?: number
   shares: number
   /** Paid placement ("À la une" or boost), labelled as such (RG41, RG49). */
   sponsored: boolean

@@ -9,6 +9,7 @@ import {
   MapPin,
   Maximize,
   MessageCircle,
+  MessageCircleMore,
   Navigation,
   Phone,
   Play,
@@ -33,12 +34,16 @@ const props = defineProps<{
   muted: boolean
   passRequired?: boolean
   blocked?: boolean
+  /** Comments open (setting): otherwise the button only shows when there are some to read. */
+  commentsEnabled?: boolean
 }>()
 const emit = defineEmits<{
   like: []
   favorite: []
   share: []
   report: []
+  /** The comments sheet. */
+  comments: []
   contact: [kind: 'call' | 'directions']
   /** "Écrire": the conversation with the place (lot F9). */
   chat: []
@@ -276,6 +281,16 @@ const compact = (n: number) =>
         >
           <Heart class="size-7" :class="video.liked ? 'fill-rose-500 text-rose-500' : ''" />
           <span>{{ compact(video.likes) }}</span>
+        </button>
+        <button
+          v-if="commentsEnabled !== false || (video.comments ?? 0) > 0"
+          type="button"
+          class="discover-action"
+          aria-label="Commentaires"
+          @click="emit('comments')"
+        >
+          <MessageCircleMore class="size-7" />
+          <span>{{ compact(video.comments ?? 0) }}</span>
         </button>
         <button
           type="button"

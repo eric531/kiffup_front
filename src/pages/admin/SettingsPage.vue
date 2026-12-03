@@ -95,6 +95,12 @@ function formatValue(value: unknown, key: string): string {
   }
   if (setting?.unit === 'bp') return `${Number(value) / 100} %`
   if (setting?.unit === 'bool') return value ? 'activé' : 'désactivé'
+  if (setting?.unit === 'words') {
+    const count = String(value ?? '')
+      .split(/[\n,;]+/)
+      .filter((w) => w.trim()).length
+    return count ? `${count} mot(s) ou expression(s)` : 'aucun mot ajouté'
+  }
   return `${value} ${setting ? (unitSuffix[setting.unit] ?? '') : ''}`
 }
 
@@ -141,6 +147,18 @@ async function save() {
           @update:model-value="values[setting.key] = $event"
           :error="form.fieldErrors.value[setting.key]"
         />
+        <template v-else-if="setting.unit === 'words'">
+          <textarea
+            :id="setting.key"
+            class="input min-h-32 font-mono text-sm"
+            placeholder="Un mot ou une expression par ligne"
+            :value="String(values[setting.key] ?? '')"
+            @input="values[setting.key] = ($event.target as HTMLTextAreaElement).value"
+          />
+          <p v-if="form.fieldError(setting.key)" class="input-error">
+            {{ form.fieldError(setting.key) }}
+          </p>
+        </template>
         <label v-else-if="setting.unit === 'bool'" class="flex items-center gap-2 text-sm">
           <input
             :id="setting.key"

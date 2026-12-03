@@ -340,6 +340,12 @@ const router = createRouter({
           meta: { title: 'Messages signalés' },
         },
         {
+          path: 'commentaires',
+          name: 'admin.comments',
+          component: () => import('@/pages/admin/CommentsPage.vue'),
+          meta: { title: 'Commentaires' },
+        },
+        {
           path: 'demandes-partenaires',
           name: 'admin.partner-requests',
           component: () => import('@/pages/admin/PartnerRequestsPage.vue'),

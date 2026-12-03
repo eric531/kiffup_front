@@ -7,6 +7,7 @@ import {
   Flag,
   Handshake,
   LayoutDashboard,
+  MessageCircleMore,
   Package,
   ReceiptText,
   ScrollText,
@@ -42,6 +43,7 @@ const items = computed<NavItem[]>(() => [
     tab: true,
   },
   { label: 'Messages signalés', to: { name: 'admin.message-reports' }, icon: Flag },
+  { label: 'Commentaires', to: { name: 'admin.comments' }, icon: MessageCircleMore },
   {
     label: 'Demandes partenaires',
     short: 'Demandes',

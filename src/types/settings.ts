@@ -11,6 +11,8 @@ export type SettingUnit =
   | 'tiers'
   | 'xof'
   | 'bool'
+  /** Text, one word or expression per line (forbidden words in comments). */
+  | 'words'
 
 export interface Setting {
   key: string

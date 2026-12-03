@@ -17,6 +17,7 @@ import MobileTabBar from '@/components/MobileTabBar.vue'
 import { usePublicTabs } from '@/composables/usePublicTabs'
 import DiscoverSlide from '@/components/discover/DiscoverSlide.vue'
 import DiscoverTeaser from '@/components/discover/DiscoverTeaser.vue'
+import CommentsSheet from '@/components/discover/CommentsSheet.vue'
 import { loadTeasers, withTeasers, type FeedTeaser } from '@/lib/teasers'
 import PaymentMethodPicker from '@/components/PaymentMethodPicker.vue'
 import { api, ApiError } from '@/lib/api'
@@ -197,7 +198,7 @@ async function loadMore() {
     const response = await api.get<{
       data: FeedVideo[]
       next_cursor: string | null
-      meta?: { teaser_every?: number }
+      meta?: { teaser_every?: number; comments?: boolean }
     }>(
       '/api/v1/public/discovery/feed',
       {
@@ -210,6 +211,7 @@ async function loadMore() {
     )
     videos.value = [...videos.value, ...response.data]
     teaserEvery.value = response.meta?.teaser_every ?? 0
+    commentsEnabled.value = response.meta?.comments ?? true
     nextCursor.value = response.next_cursor
     finished.value = response.next_cursor === null
   } catch {
@@ -395,6 +397,15 @@ async function copyLink() {
 }
 
 // ─── Reports (RG37)
+// Comments (KiffUp Vidéo): the sheet of one video.
+const commentsEnabled = ref(true)
+const commentsFor = ref<FeedVideo | null>(null)
+function commentsLogin() {
+  const video = commentsFor.value
+  commentsFor.value = null
+  if (video) requireCustomer(video)
+}
+
 const reportFor = ref<FeedVideo | null>(null)
 const reportReason = ref('')
 const reportDetails = ref('')
@@ -554,6 +565,8 @@ const { tabs } = usePublicTabs()
           @like="like(slide.video)"
           @favorite="favorite(slide.video)"
           @share="share(slide.video)"
+          :comments-enabled="commentsEnabled"
+          @comments="commentsFor = slide.video"
           @report="openReport(slide.video)"
           @contact="track(slide.video, 'contact')"
           @chat="chat(slide.video)"
@@ -752,6 +765,15 @@ const { tabs } = usePublicTabs()
         </button>
       </div>
     </div>
+
+    <CommentsSheet
+      v-if="commentsFor"
+      :video-id="commentsFor.id"
+      :can-write="auth.isCustomer"
+      @close="commentsFor = null"
+      @count="(n) => commentsFor && (commentsFor.comments = n)"
+      @login="commentsLogin"
+    />
 
     <!-- Report -->
     <div
