@@ -12,6 +12,9 @@ ARG VITE_REVERB_APP_KEY
 ARG VITE_REVERB_HOST
 # Empty: same address as the site (test by IP address, before the domain).
 ARG VITE_REVERB_PORT
+# Two apps (src/lib/app.ts): KiffUp Vidéo and KiffUp Réservation addresses; empty = one site with both.
+ARG VITE_VIDEO_URL
+ARG VITE_BOOKING_URL
 ENV VITE_DEVTOOLS=false
 RUN npm run build
 
