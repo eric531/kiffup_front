@@ -91,12 +91,30 @@ const blocked = ref(false)
 const passRequired = computed(() => inVitrine.value && !vitrineStatus.value?.has_pass)
 const opening = new Set<number>()
 
+// Without an account: the visitor's own free videos (device), then the login sheet.
+const vitrineBase = () => (auth.isCustomer ? '/api/v1/customer/vitrine' : '/api/v1/public/discovery/vitrine')
+const loginOpen = ref(false)
+
 async function loadVitrine() {
   try {
-    vitrineStatus.value = (await api.get<{ data: VitrineStatus }>('/api/v1/customer/vitrine')).data
+    vitrineStatus.value = (await api.get<{ data: VitrineStatus }>(vitrineBase())).data
   } catch {
     vitrineStatus.value = null
   }
+}
+
+/**
+ * The pass for a customer; a visitor logs in first (the pass is bought with an account). The sheet
+ * explaining it opens by itself once, when the visitor's free videos run out.
+ */
+function askPass() {
+  if (vitrineStatus.value?.guest || !auth.isCustomer) goLogin()
+  else passOpen.value = true
+}
+
+function goLogin() {
+  loginOpen.value = false
+  router.push({ name: 'customer-login', query: { redirect: '/decouvrir/vitrine' } })
 }
 
 /** The customer reaches a locked video: its file, or the Pass Vitrine once the free ones are used. */
@@ -104,15 +122,20 @@ async function open(video: FeedVideo) {
   if (opening.has(video.id)) return
   opening.add(video.id)
   try {
-    const response = await api.post<{ data: FeedVideo; meta: VitrineStatus }>(
-      `/api/v1/customer/vitrine/videos/${video.id}/watch`,
-    )
+    const watchUrl = auth.isCustomer
+      ? `/api/v1/customer/vitrine/videos/${video.id}/watch`
+      : `/api/v1/public/discovery/vitrine/videos/${video.id}/watch`
+    const response = await api.post<{ data: FeedVideo; meta: VitrineStatus }>(watchUrl)
     // "À la une" may come back later in the feed: every copy is opened.
     videos.value.filter((v) => v.id === video.id).forEach((v) => Object.assign(v, response.data))
     vitrineStatus.value = response.meta
   } catch (e) {
     if (e instanceof ApiError && e.status === 402) {
       if (!blocked.value) passOpen.value = true
+      blocked.value = true
+    } else if (e instanceof ApiError && e.status === 401) {
+      // A visitor used its free videos: the login, then the customer's own free videos.
+      if (!blocked.value) loginOpen.value = true
       blocked.value = true
     }
   } finally {
@@ -215,7 +238,12 @@ async function loadMore() {
     commentsEnabled.value = response.meta?.comments ?? true
     nextCursor.value = response.next_cursor
     finished.value = response.next_cursor === null
-  } catch {
+  } catch (e) {
+    // Vitrine kept for customers (setting at 0): the login, then back here.
+    if (e instanceof ApiError && e.status === 401 && inVitrine.value) {
+      await router.replace({ name: 'customer-login', query: { redirect: '/decouvrir/vitrine' } })
+      return
+    }
     failed.value = true
   } finally {
     loading.value = false
@@ -234,20 +262,9 @@ async function reset() {
       const response = await api.get<{ data: FeedVideo }>(
         `/api/v1/public/discovery/videos/${props.videoId}`,
       )
-      // A shared Vitrine video: Vitrine follows, after the customer login (a partner or staff
+      // A shared Vitrine video: Vitrine follows, with or without an account (a partner or staff
       // member just sees its cover).
-      if (
-        response.data.vitrine &&
-        !inVitrine.value &&
-        !(auth.isAuthenticated && !auth.isCustomer)
-      ) {
-        if (!auth.isCustomer) {
-          await router.replace({
-            name: 'customer-login',
-            query: { redirect: `/decouvrir/${props.videoId}` },
-          })
-          return
-        }
+      if (response.data.vitrine && !inVitrine.value && !(auth.isAuthenticated && !auth.isCustomer)) {
         inVitrine.value = true
       }
       videos.value = [response.data]
@@ -459,7 +476,7 @@ function back() {
 onMounted(async () => {
   loadTeasers().then((list) => (teasers.value = list))
   await reset()
-  if (inVitrine.value && route.query.formules) passOpen.value = true
+  if (inVitrine.value && route.query.formules) askPass()
   const pass = str(route.query.pass)
   if (inVitrine.value && pass) followPass(pass)
 })
@@ -533,14 +550,16 @@ const { tabs } = usePublicTabs()
         v-else-if="vitrineStatus && !vitrineStatus.has_pass"
         type="button"
         class="inline-flex items-center gap-2 rounded-full bg-black/50 px-4 py-1.5 text-xs font-semibold backdrop-blur"
-        @click="passOpen = true"
+        @click="askPass"
       >
         {{
           vitrineStatus.free_left > 0
             ? `${vitrineStatus.free_left} gratuite${vitrineStatus.free_left > 1 ? 's' : ''} aujourd'hui`
             : 'Gratuites épuisées'
         }}
-        <span class="rounded-full bg-gold-400 px-2 py-0.5 text-night-900">Pass Vitrine</span>
+        <span class="rounded-full bg-gold-400 px-2 py-0.5 text-night-900">
+          {{ vitrineStatus.guest ? 'Se connecter' : 'Pass Vitrine' }}
+        </span>
       </button>
     </div>
 
@@ -562,11 +581,12 @@ const { tabs } = usePublicTabs()
           :muted="muted"
           :pass-required="passRequired && slide.video.vitrine"
           :blocked="blocked"
-          @pass="passOpen = true"
+          @pass="askPass"
           @like="like(slide.video)"
           @favorite="favorite(slide.video)"
           @share="share(slide.video)"
           :comments-enabled="commentsEnabled"
+          :guest="!!vitrineStatus?.guest"
           @comments="commentsFor = slide.video"
           @report="openReport(slide.video)"
           @contact="track(slide.video, 'contact')"
@@ -666,6 +686,40 @@ const { tabs } = usePublicTabs()
         <button type="button" class="btn-primary w-full" @click="applyFilters">
           Voir les vidéos
         </button>
+      </div>
+    </div>
+
+    <!-- Vitrine without an account: free videos used, the login (free) to go on -->
+    <div
+      v-if="loginOpen"
+      class="absolute inset-0 z-50 flex items-end bg-black/60 sm:items-center sm:justify-center"
+      @click.self="loginOpen = false"
+    >
+      <div
+        class="w-full space-y-4 rounded-t-4xl bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-ink sm:max-w-md sm:rounded-4xl sm:pb-6"
+      >
+        <div class="flex items-center justify-between">
+          <p class="flex items-center gap-2 font-display text-lg font-bold">
+            <Lock class="size-5 text-brand-600" /> Continue sur Vitrine
+          </p>
+          <button type="button" aria-label="Fermer" @click="loginOpen = false">
+            <X class="size-5" />
+          </button>
+        </div>
+        <p class="text-sm text-muted">
+          {{
+            vitrineStatus && vitrineStatus.free_left === 0
+              ? `Tu as regardé tes ${vitrineStatus.free_per_day} vidéos Vitrine offertes.`
+              : 'Le Pass Vitrine se prend avec ton compte.'
+          }}
+          Connecte-toi avec ton numéro, c’est gratuit<template
+            v-if="(vitrineStatus?.customer_free_per_day ?? 0) > 0"
+          >
+            : {{ vitrineStatus?.customer_free_per_day }} vidéos offertes chaque jour</template
+          >, puis le Pass Vitrine pour tout voir et écrire aux lieux.
+        </p>
+        <button type="button" class="btn-primary w-full" @click="goLogin">Me connecter</button>
+        <button type="button" class="btn-ghost w-full" @click="loginOpen = false">Plus tard</button>
       </div>
     </div>
 

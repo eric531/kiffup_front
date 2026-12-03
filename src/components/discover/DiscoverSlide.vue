@@ -35,6 +35,8 @@ const props = defineProps<{
   blocked?: boolean
   /** Comments open (setting): otherwise the button only shows when there are some to read. */
   commentsEnabled?: boolean
+  /** Vitrine without an account: the login, not the pass. */
+  guest?: boolean
 }>()
 const emit = defineEmits<{
   like: []
@@ -235,12 +237,22 @@ const compact = (n: number) =>
         <span class="grid size-16 place-items-center rounded-3xl bg-white/15">
           <Lock class="size-8" />
         </span>
-        <p class="font-display text-xl font-bold">Réservé au Pass Vitrine</p>
-        <p class="max-w-xs text-sm text-white/75">
-          Tu as regardé tes vidéos gratuites du jour. Avec le pass, regarde tout et contacte les
-          lieux.
-        </p>
-        <button type="button" class="btn-primary" @click="emit('pass')">Voir les formules</button>
+        <template v-if="guest">
+          <p class="font-display text-xl font-bold">Connecte-toi pour continuer</p>
+          <p class="max-w-xs text-sm text-white/75">
+            Tu as regardé tes vidéos Vitrine offertes. Avec ton compte, c’est gratuit : d’autres
+            vidéos chaque jour, puis le Pass Vitrine pour tout voir.
+          </p>
+          <button type="button" class="btn-primary" @click="emit('pass')">Me connecter</button>
+        </template>
+        <template v-else>
+          <p class="font-display text-xl font-bold">Réservé au Pass Vitrine</p>
+          <p class="max-w-xs text-sm text-white/75">
+            Tu as regardé tes vidéos gratuites du jour. Avec le pass, regarde tout et contacte les
+            lieux.
+          </p>
+          <button type="button" class="btn-primary" @click="emit('pass')">Voir les formules</button>
+        </template>
       </div>
       <!-- Waiting for the network -->
       <div

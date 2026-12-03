@@ -52,6 +52,10 @@ export interface FeedVideo extends VideoMedia {
 
 /** "Vitrine" for the logged-in customer (V3, lot F8). */
 export interface VitrineStatus {
+  /** A visitor without an account: its free videos are counted on the device; then the login. */
+  guest?: boolean
+  /** Guest: the free videos of the day once logged in. */
+  customer_free_per_day?: number
   has_pass: boolean
   pass_ends_at: string | null
   free_per_day: number

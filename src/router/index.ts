@@ -53,13 +53,14 @@ const router = createRouter({
       component: () => import('@/pages/public/DiscoverPage.vue'),
       meta: { title: 'Découvrir' },
     },
-    // "Vitrine" (V3, lot F8): the Vitrine partners' videos, for logged-in customers.
+    // "Vitrine" (V3, lot F8): the Vitrine partners' videos. Without an account, a few a day (setting),
+    // then the login; customers have their free videos of the day, then the Pass Vitrine.
     {
       path: '/decouvrir/vitrine',
       name: 'discover-vitrine',
       component: () => import('@/pages/public/DiscoverPage.vue'),
       props: { vitrine: true },
-      meta: { title: 'Vitrine', requiresAuth: true, roles: ['customer'] },
+      meta: { title: 'Vitrine' },
     },
     {
       path: '/decouvrir/:videoId(\\d+)',
