@@ -8,14 +8,12 @@ import FormField from '@/components/FormField.vue'
 import FormSkeleton from '@/components/FormSkeleton.vue'
 import {
   LISTINGS_ACCESS_LABELS,
-  PARTNER_PROFILE_LABELS,
   PARTNER_TYPE_LABELS,
   PAYOUT_METHOD_LABELS,
   type ListingsAccess,
   type OpeningRange,
   type Partner,
   type PartnerAccount,
-  type PartnerProfile,
   type PartnerType,
   type PayoutMethod,
 } from '@/types/catalog'
@@ -49,7 +47,8 @@ const loginForm = useForm()
 const fields = reactive({
   name: '',
   type: 'residence' as PartnerType,
-  profile: 'bookable' as PartnerProfile,
+  video_enabled: true,
+  booking_enabled: true,
   listings_access: 'none' as ListingsAccess,
   contact_name: '',
   phone: '',
@@ -94,7 +93,8 @@ function fill(data: Partner) {
   Object.assign(fields, {
     name: data.name,
     type: data.type,
-    profile: data.profile,
+    video_enabled: data.video_enabled,
+    booking_enabled: data.booking_enabled,
     listings_access: data.listings_access,
     contact_name: data.contact_name ?? '',
     phone: data.phone,
@@ -234,21 +234,53 @@ watch(() => props.id, load, { immediate: true })
           </option>
         </select>
       </FormField>
+      <fieldset class="space-y-2 sm:col-span-2">
+        <legend class="label">Applications</legend>
+        <p class="text-xs text-muted">
+          Un seul compte partenaire : il se connecte avec les mêmes identifiants sur chaque application
+          activée.
+        </p>
+        <div class="grid gap-2 sm:grid-cols-2">
+          <label
+            class="flex items-start gap-3 rounded-xl border border-stone-200 p-3 text-sm has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50"
+          >
+            <input
+              v-model="fields.video_enabled"
+              type="checkbox"
+              class="mt-0.5 size-4 accent-brand-600"
+            />
+            <span>
+              <span class="block font-semibold">KiffUp Vidéo</span>
+              <span class="text-xs text-muted">
+                Vidéos dans Découvrir, Boost, À la une, messages.
+                <template v-if="!fields.booking_enabled">
+                  Sans Réservation : ses vidéos sont dans Vitrine (Pass Vitrine).
+                </template>
+              </span>
+            </span>
+          </label>
+          <label
+            class="flex items-start gap-3 rounded-xl border border-stone-200 p-3 text-sm has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50"
+          >
+            <input
+              v-model="fields.booking_enabled"
+              type="checkbox"
+              class="mt-0.5 size-4 accent-brand-600"
+            />
+            <span>
+              <span class="block font-semibold">KiffUp Réservation</span>
+              <span class="text-xs text-muted">
+                Offres payées en ligne, réservations, scanner, solde et retraits.
+              </span>
+            </span>
+          </label>
+        </div>
+        <p v-if="form.fieldError('booking_enabled')" class="text-sm text-red-600">
+          {{ form.fieldError('booking_enabled') }}
+        </p>
+      </fieldset>
       <FormField
-        label="Profil"
-        for="profile"
-        :error="form.fieldError('profile')"
-        hint="Vitrine : vidéos Découvrir et contacts directs. Réservable : en plus, offres payées en ligne et solde."
-        class="sm:col-span-2"
-      >
-        <select id="profile" v-model="fields.profile" class="input">
-          <option v-for="(label, value) in PARTNER_PROFILE_LABELS" :key="value" :value="value">
-            {{ label }}
-          </option>
-        </select>
-      </FormField>
-      <FormField
-        v-if="fields.profile === 'bookable'"
+        v-if="fields.booking_enabled"
         label="Le partenaire enregistre lui-même ses offres"
         for="listings_access"
         :error="form.fieldError('listings_access')"
@@ -351,7 +383,7 @@ watch(() => props.id, load, { immediate: true })
     </form>
 
     <!-- Opening hours: sessions are requested inside them (V3, lot F4) -->
-    <section v-if="partner && partner.profile === 'bookable'" class="card space-y-4 p-6">
+    <section v-if="partner && partner.booking_enabled" class="card space-y-4 p-6">
       <h2 class="section-title flex items-center gap-2">
         <Clock3 class="size-5 text-brand-600" /> Horaires d'ouverture
       </h2>

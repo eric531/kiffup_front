@@ -24,7 +24,7 @@ const toast = useToast()
  * checked by the team before the first withdrawal. Name, activity, phone and email stay with the team.
  */
 const { partner, load } = usePartnerProfile()
-const bookable = computed(() => partner.value?.profile === 'bookable')
+const bookable = computed(() => partner.value?.booking_enabled === true)
 
 // ─── Establishment
 const fields = reactive({ city: '', address: '', description: '', contact_name: '' })

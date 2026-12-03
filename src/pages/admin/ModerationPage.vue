@@ -161,7 +161,7 @@ onMounted(() => load())
           <p class="font-display font-semibold">{{ video.partner?.name }}</p>
           <p class="text-xs text-muted">
             {{ video.city }} · {{ PARTNER_TYPE_LABELS[video.category] }} ·
-            {{ video.partner?.profile === 'showcase' ? 'Vitrine' : 'Réservable' }}
+            {{ video.partner?.vitrine ? 'Vitrine' : 'Réservable' }}
             <template v-if="video.created_at"> · {{ formatShortDate(video.created_at) }}</template>
             <template v-if="video.duration_ms">
               · {{ Math.round(video.duration_ms / 1000) }} s</template

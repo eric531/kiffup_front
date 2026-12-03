@@ -88,11 +88,11 @@ async function load() {
 }
 
 // A Réservable partner can link a video to one of its listings ("Voir l'offre / Réserver").
-// Follows the profile whenever it arrives (also loaded by the partner layout).
+// Follows the partner record whenever it arrives (also loaded by the partner layout).
 watch(
-  () => partner.value?.profile,
-  async (profile) => {
-    if (profile !== 'bookable' || listings.value.length) return
+  () => partner.value?.booking_enabled,
+  async (booking) => {
+    if (!booking || listings.value.length) return
     try {
       listings.value = (await api.get<{ data: Listing[] }>('/api/v1/partner/listings')).data
     } catch {
@@ -374,7 +374,7 @@ onMounted(() => {
     <PageHeader
       title="Mes vidéos"
       :subtitle="
-        partner?.profile === 'showcase'
+        partner && !partner.booking_enabled
           ? 'Montrez votre lieu en 30 secondes : après validation par l’équipe KiffUp, vos vidéos apparaissent dans Vitrine, l’espace de Découvrir réservé aux clients connectés.'
           : 'Montrez votre lieu en 30 secondes : vos vidéos apparaissent dans Découvrir après validation par l’équipe KiffUp.'
       "
@@ -669,7 +669,7 @@ onMounted(() => {
             <div class="flex flex-wrap gap-2 pt-1">
               <!-- Vitrine (RG53) is for logged-in customers: the preview above is enough. -->
               <RouterLink
-                v-if="video.status === 'published' && partner?.profile !== 'showcase'"
+                v-if="video.status === 'published' && partner?.booking_enabled !== false"
                 :to="{ name: 'discover-video', params: { videoId: video.id } }"
                 class="btn-secondary px-3 py-1.5 text-sm"
               >
@@ -818,9 +818,9 @@ onMounted(() => {
       </div>
     </section>
 
-    <p v-if="partner?.profile === 'showcase'" class="text-center text-sm text-muted">
+    <p v-if="partner && !partner.booking_enabled" class="text-center text-sm text-muted">
       Vous souhaitez aussi recevoir des réservations payées en ligne ? Contactez l’équipe KiffUp
-      pour passer en partenaire Réservable.
+      pour activer KiffUp Réservation sur votre compte.
     </p>
   </div>
 </template>

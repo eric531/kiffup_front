@@ -10,7 +10,7 @@ import type { Partner } from '@/types/catalog'
 const props = defineProps<{ partner: Partner }>()
 
 const steps = computed(() => {
-  const bookable = props.partner.profile === 'bookable'
+  const bookable = props.partner.booking_enabled
   return [
     {
       label: 'Ville et adresse de votre établissement',

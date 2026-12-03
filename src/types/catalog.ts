@@ -45,8 +45,6 @@ export type PartnerType =
   | 'leisure'
   | 'event_space'
   | 'other'
-/** V3: Vitrine = videos and contacts only; Réservable = listings paid online too. */
-export type PartnerProfile = 'showcase' | 'bookable'
 /** V3, lot F6: may the partner create and change its own listings? */
 export type ListingsAccess = 'none' | 'review' | 'direct'
 export type PayoutMethod = 'wave' | 'orange_money' | 'mtn_money' | 'moov_money' | 'bank_transfer'
@@ -227,7 +225,10 @@ export interface Partner {
   id: number
   name: string
   type: PartnerType
-  profile: PartnerProfile
+  /** On KiffUp Vidéo: videos in Découvrir, Vitrine, Boost, À la une. */
+  video_enabled: boolean
+  /** On KiffUp Réservation: listings paid online, bookings, balance. */
+  booking_enabled: boolean
   listings_access: ListingsAccess
   description: string | null
   contact_name: string | null
@@ -328,11 +329,6 @@ export const PARTNER_TYPE_LABELS: Record<PartnerType, string> = {
   leisure: 'Loisirs et plages',
   event_space: 'Espace d’événements',
   other: 'Autre',
-}
-
-export const PARTNER_PROFILE_LABELS: Record<PartnerProfile, string> = {
-  showcase: 'Vitrine (vidéos et contacts)',
-  bookable: 'Réservable (offres payées en ligne)',
 }
 
 export const PAYOUT_METHOD_LABELS: Record<PayoutMethod, string> = {

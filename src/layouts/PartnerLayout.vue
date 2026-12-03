@@ -41,8 +41,12 @@ const messagesItem = computed<NavItem>(() => ({
   tab: true,
 }))
 
-// Vitrine partner (V3): videos only, nothing to book, no balance.
-const showcase = computed(() => partner.value?.profile === 'showcase')
+// The apps the partner is on (one account): KiffUp Vidéo only = the former "Vitrine", nothing to
+// book, no balance; KiffUp Réservation only = no videos.
+const videoOn = computed(() => partner.value?.video_enabled ?? true)
+const bookingOn = computed(() => partner.value?.booking_enabled ?? true)
+const showcase = computed(() => !bookingOn.value)
+const VIDEO_PAGES = ['partner.videos', 'partner.spotlight']
 const BOOKING_PAGES = [
   'partner.dashboard',
   'partner.bookings',
@@ -90,8 +94,12 @@ const items = computed<NavItem[]>(() =>
         { label: 'Mon solde', to: { name: 'partner.balance' }, icon: Wallet },
         { label: 'Ma fiche', to: { name: 'partner.profile' }, icon: Store },
         { label: 'Mes horaires', to: { name: 'partner.hours' }, icon: Clock3 },
-        { label: 'Mes vidéos', to: { name: 'partner.videos' }, icon: Clapperboard },
-        { label: 'À la une', to: { name: 'partner.spotlight' }, icon: Crown },
+        ...(videoOn.value
+          ? [
+              { label: 'Mes vidéos', to: { name: 'partner.videos' }, icon: Clapperboard },
+              { label: 'À la une', to: { name: 'partner.spotlight' }, icon: Crown },
+            ]
+          : []),
       ],
 )
 
@@ -104,10 +112,12 @@ watch(
   { immediate: true },
 )
 watch(
-  [showcase, () => route.name],
-  ([isShowcase, name]) => {
+  [showcase, videoOn, () => route.name],
+  ([isShowcase, hasVideo, name]) => {
     if (isShowcase && BOOKING_PAGES.includes(String(name)))
       router.replace({ name: 'partner.videos' })
+    else if (!hasVideo && VIDEO_PAGES.includes(String(name)))
+      router.replace({ name: 'partner.dashboard' })
   },
   { immediate: true },
 )

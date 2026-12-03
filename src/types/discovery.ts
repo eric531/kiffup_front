@@ -80,7 +80,8 @@ export interface ManagedVideo extends VideoMedia {
   stats: VideoStats
   /** End of the running boost, null when not boosted. */
   boosted_until: string | null
-  partner: { id: number; name: string; profile: string } | null
+  /** vitrine: on KiffUp Vidéo only, its videos are in Vitrine. */
+  partner: { id: number; name: string; vitrine: boolean } | null
   report_reasons?: Record<string, number>
   reviewed_at: string | null
   created_at: string | null
