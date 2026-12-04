@@ -347,7 +347,7 @@ export const LEGAL_DOCUMENTS: Record<'terms' | 'privacy' | 'notice', () => Legal
         id: 'cookies',
         title: '10. Cookies et technologies similaires',
         blocks: [
-          'La plateforme utilise uniquement des cookies nécessaires à son fonctionnement : session de connexion et protection des formulaires. Votre appareil garde aussi quelques préférences locales (par exemple, l’invitation à installer l’application déjà fermée). Aucun cookie publicitaire ni de mesure d’audience n’est utilisé ; ces cookies ne demandent donc pas votre accord.',
+          'La plateforme utilise uniquement des cookies nécessaires à son fonctionnement : session de connexion et protection des formulaires. Votre appareil garde aussi quelques préférences locales (par exemple, l’invitation à installer l’application déjà fermée) et un identifiant aléatoire qui sert uniquement à notre mesure d’audience interne : compter les visites, les pages vues et les personnes en ligne. Cette mesure est anonyme : l’identifiant est enregistré sous forme chiffrée, sans adresse IP, il n’est partagé avec personne, ne sert pas à la publicité et ses données sont supprimées après 13 mois. Aucun cookie publicitaire n’est utilisé ; ces cookies et cette mesure ne demandent donc pas votre accord.',
         ],
       },
       {

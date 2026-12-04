@@ -350,6 +350,12 @@ const router = createRouter({
           meta: { title: 'Messages signalés' },
         },
         {
+          path: 'statistiques',
+          name: 'admin.statistics',
+          component: () => import('@/pages/admin/StatisticsPage.vue'),
+          meta: { title: 'Statistiques' },
+        },
+        {
           path: 'commentaires',
           name: 'admin.comments',
           component: () => import('@/pages/admin/CommentsPage.vue'),

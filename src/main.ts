@@ -10,6 +10,7 @@ import App from './App.vue'
 import router from './router'
 import { vReveal } from './directives/reveal'
 import { APP } from './lib/app'
+import { trackVisits } from './lib/visits'
 
 // Two apps from one site (lib/app.ts): each one installs under its own name.
 if (APP !== 'all') {
@@ -25,6 +26,7 @@ app.use(createPinia())
 app.use(createHead())
 app.use(router)
 app.directive('reveal', vReveal)
+trackVisits(router)
 
 app.mount('#app')
 

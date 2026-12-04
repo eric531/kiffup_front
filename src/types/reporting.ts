@@ -74,3 +74,96 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'partner.withdrawals.code': 'Code de retrait demandé',
   'partner.withdrawals.store': 'Retrait (virement immédiat)',
 }
+
+/** Back-office statistics (GET /admin/reports/statistics): audience, accounts, videos… over a period. */
+export interface StatisticsDay {
+  date: string
+  visitors: number
+  visitors_video: number
+  visitors_booking: number
+  page_views: number
+  signups: number
+  video_views: number
+  orders: number
+}
+
+export interface StatisticsOverview {
+  period: { from: string; to: string; days: number }
+  now: {
+    online: number
+    logged_in: number
+    kinds: { customers: number; partners: number; staff: number }
+    by_app: Record<string, number>
+  }
+  audience: {
+    visitors: number
+    visits: number
+    page_views: number
+    logged_in: number
+    installed: number
+    today: number
+    by_app: Record<string, { visitors: number; visits: number; page_views: number }>
+    platforms: Record<string, number>
+  }
+  accounts: {
+    customers: number
+    customers_new: number
+    customers_inactive: number
+    partners: number
+    staff: number
+    logged_in: number
+  }
+  partners: {
+    total: number
+    active: number
+    inactive: number
+    video_only: number
+    booking_only: number
+    both: number
+    new: number
+    requests_pending: number
+    requests_new: number
+  }
+  videos: {
+    videos: {
+      published: number
+      pending_review: number
+      published_new: number
+      partners_with_videos: number
+    }
+    totals: Record<
+      'views' | 'complete_views' | 'likes' | 'shares' | 'contacts' | 'offer_clicks' | 'comments',
+      number
+    >
+    period: Record<
+      | 'views'
+      | 'complete_views'
+      | 'likes'
+      | 'favorites'
+      | 'shares'
+      | 'contacts'
+      | 'offer_clicks'
+      | 'comments',
+      number
+    >
+    vitrine: { active_passes: number; passes_sold: number; passes_amount: number; opened: number }
+    top: {
+      id: number
+      partner_id: number
+      partner: string | null
+      caption: string | null
+      views: number
+      complete_views: number
+      likes: number
+      comments: number
+    }[]
+  }
+  bookings: { orders: number; revenue: number }
+  messaging: {
+    conversations_new: number
+    messages: number
+    from_customers: number
+    from_partners: number
+  }
+  daily: StatisticsDay[]
+}
