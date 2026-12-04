@@ -97,20 +97,46 @@ let feedAbort = new AbortController()
 
 // ─── Vitrine (RG53)
 const vitrineStatus = ref<VitrineStatus | null>(null)
+
+const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? 's' : ''}`
+
+/**
+ * Today's free Vitrine videos in one sentence. From the second day: the videos seen before are open
+ * again, plus a few new ones (4 + 1 with an account, 2 + 1 without).
+ */
+const vitrineToday = computed(() => {
+  const status = vitrineStatus.value
+  if (!status) return ''
+  const replays = status.replays ?? 0
+  const left = status.free_left
+  if (replays > 0) {
+    const seen = `${replays > 1 ? `tes ${replays} vidéos déjà vues` : 'ta vidéo déjà vue'}`
+    return left > 0
+      ? `Tu revois ${seen}, et il te reste ${plural(left, 'nouvelle vidéo')} aujourd'hui.`
+      : `Tu as vu ${status.new_per_day === 1 ? 'ta nouvelle vidéo' : 'tes nouvelles vidéos'} du jour ; ${seen} ${replays > 1 ? 'restent ouvertes' : 'reste ouverte'}.`
+  }
+  if (left > 0) return `Il te reste ${plural(left, 'vidéo gratuite')} aujourd'hui.`
+  if (status.free_per_day === 0) return 'Les vidéos Vitrine sont réservées au pass.'
+  return status.free_per_day === 1
+    ? 'Tu as regardé ta vidéo gratuite du jour.'
+    : `Tu as regardé tes ${status.free_per_day} vidéos gratuites du jour.`
+})
 // Free videos of the day used up: the next locked videos show only their cover.
 const blocked = ref(false)
 const passRequired = computed(() => inVitrine.value && !vitrineStatus.value?.has_pass)
 const opening = new Set<number>()
 
 // Without an account: the visitor's own free videos (device), then the login sheet.
-const vitrineBase = () => (auth.isCustomer ? '/api/v1/customer/vitrine' : '/api/v1/public/discovery/vitrine')
+const vitrineBase = () =>
+  auth.isCustomer ? '/api/v1/customer/vitrine' : '/api/v1/public/discovery/vitrine'
 const loginOpen = ref(false)
 
 async function loadVitrine() {
   const gen = generation
   try {
-    const status = (await api.get<{ data: VitrineStatus }>(vitrineBase(), undefined, feedAbort.signal))
-      .data
+    const status = (
+      await api.get<{ data: VitrineStatus }>(vitrineBase(), undefined, feedAbort.signal)
+    ).data
     if (gen === generation) vitrineStatus.value = status
   } catch {
     if (gen === generation) vitrineStatus.value = null
@@ -290,7 +316,11 @@ async function reset() {
       if (gen !== generation) return
       // A shared Vitrine video: Vitrine follows, with or without an account (a partner or staff
       // member just sees its cover).
-      if (response.data.vitrine && !inVitrine.value && !(auth.isAuthenticated && !auth.isCustomer)) {
+      if (
+        response.data.vitrine &&
+        !inVitrine.value &&
+        !(auth.isAuthenticated && !auth.isCustomer)
+      ) {
         inVitrine.value = true
       }
       videos.value = [response.data]
@@ -607,8 +637,12 @@ const { tabs } = usePublicTabs()
       >
         {{
           vitrineStatus.free_left > 0
-            ? `${vitrineStatus.free_left} gratuite${vitrineStatus.free_left > 1 ? 's' : ''} aujourd'hui`
-            : 'Gratuites épuisées'
+            ? (vitrineStatus.replays ?? 0) > 0
+              ? `${plural(vitrineStatus.free_left, 'nouvelle')} aujourd'hui`
+              : `${plural(vitrineStatus.free_left, 'gratuite')} aujourd'hui`
+            : (vitrineStatus.replays ?? 0) > 0
+              ? 'Nouvelle du jour vue'
+              : 'Gratuites épuisées'
         }}
         <span class="rounded-full bg-gold-400 px-2 py-0.5 text-night-900">
           {{ vitrineStatus.guest ? 'Se connecter' : 'Pass Vitrine' }}
@@ -762,7 +796,9 @@ const { tabs } = usePublicTabs()
         <p class="text-sm text-muted">
           {{
             vitrineStatus && vitrineStatus.free_left === 0
-              ? `Tu as regardé tes ${vitrineStatus.free_per_day} vidéos Vitrine offertes.`
+              ? (vitrineStatus.replays ?? 0) > 0
+                ? 'Tu as vu ta nouvelle vidéo Vitrine du jour.'
+                : `Tu as regardé tes ${vitrineStatus.free_per_day} vidéos Vitrine offertes.`
               : 'Le Pass Vitrine se prend avec ton compte.'
           }}
           Connecte-toi avec ton numéro, c’est gratuit<template
@@ -795,15 +831,7 @@ const { tabs } = usePublicTabs()
           </button>
         </div>
         <p class="text-sm text-muted">
-          {{
-            vitrineStatus.free_left > 0
-              ? `Il te reste ${vitrineStatus.free_left} vidéo${vitrineStatus.free_left > 1 ? 's' : ''} gratuite${vitrineStatus.free_left > 1 ? 's' : ''} aujourd'hui.`
-              : vitrineStatus.free_per_day === 0
-                ? 'Les vidéos Vitrine sont réservées au pass.'
-                : vitrineStatus.free_per_day === 1
-                  ? 'Tu as regardé ta vidéo gratuite du jour.'
-                  : `Tu as regardé tes ${vitrineStatus.free_per_day} vidéos gratuites du jour.`
-          }}
+          {{ vitrineToday }}
           Avec le pass : toutes les vidéos Vitrine, et tu peux écrire aux lieux, les appeler ou t’y
           rendre.
         </p>

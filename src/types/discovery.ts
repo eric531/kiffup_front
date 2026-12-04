@@ -59,8 +59,14 @@ export interface VitrineStatus {
   has_pass: boolean
   pass_ends_at: string | null
   free_per_day: number
+  /** New videos opened today. */
   watched_today: number
+  /** New videos left today. */
   free_left: number
+  /** From the second day: videos seen before, open again today (free_per_day − 1 at most). */
+  replays?: number
+  /** New videos of the day: free_per_day minus the replays. */
+  new_per_day?: number
   plans: { plan: string; days: number; price: number }[]
 }
 

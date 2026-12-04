@@ -5,6 +5,7 @@
  */
 
 import { APP } from '@/lib/app'
+import { deviceId } from '@/lib/device'
 
 const BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
@@ -114,6 +115,8 @@ export async function request<T = unknown>(
   if (xsrf) headers['X-XSRF-TOKEN'] = xsrf
   // KiffUp Vidéo or KiffUp Réservation (lib/app.ts): where a conversation was started from.
   if (APP !== 'all') headers['X-KiffUp-App'] = APP
+  // The phone, for the Vitrine videos of a visitor without an account (lib/device.ts).
+  headers['X-KiffUp-Device'] = deviceId()
   const isFormData = options.body instanceof FormData
   // FormData (file uploads): the browser sets the multipart boundary itself.
   if (options.body !== undefined && !isFormData) headers['Content-Type'] = 'application/json'

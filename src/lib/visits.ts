@@ -1,35 +1,14 @@
 import type { Router } from 'vue-router'
 import { api } from '@/lib/api'
 import { APP } from '@/lib/app'
+import { deviceId } from '@/lib/device'
 
 /**
  * In-house audience measurement (back-office statistics): a signal on each page of the app and
  * every minute while it is in front, to know who is online. The phone keeps a random id, sent as
  * is and stored hashed; nothing is shared with anyone. The back-office itself is not measured.
  */
-const DEVICE_KEY = 'kiffup-device'
 const HEARTBEAT_MS = 60_000
-
-let memoryDevice: string | null = null
-
-function randomId(): string {
-  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
-  return Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join('')
-}
-
-export function deviceId(): string {
-  try {
-    let id = localStorage.getItem(DEVICE_KEY)
-    if (!id) {
-      id = randomId()
-      localStorage.setItem(DEVICE_KEY, id)
-    }
-    return id
-  } catch {
-    // Private mode or blocked storage: one id for this page only.
-    return (memoryDevice ??= randomId())
-  }
-}
 
 function installed(): boolean {
   return (
