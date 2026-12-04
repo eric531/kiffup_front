@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { CalendarDays, ChevronsDown, ShoppingBag } from 'lucide-vue-next'
+import { useRouter } from 'vue-router'
+import { hasApp, otherAppHref } from '@/lib/app'
 import type { FeedTeaser } from '@/lib/teasers'
 
 /**
@@ -7,6 +9,8 @@ import type { FeedTeaser } from '@/lib/teasers'
  * is never mistaken for a partner's video. Swiped away like a video.
  */
 defineProps<{ teaser: FeedTeaser }>()
+const router = useRouter()
+const bookingHere = hasApp('booking')
 </script>
 
 <template>
@@ -44,9 +48,23 @@ defineProps<{ teaser: FeedTeaser }>()
           <p v-if="teaser.subtitle" class="text-sm text-white/80">{{ teaser.subtitle }}</p>
           <p v-if="teaser.price" class="text-sm font-semibold">{{ teaser.price }}</p>
         </div>
-        <RouterLink :to="teaser.to" class="btn-primary w-full justify-center py-3 text-base">
+        <RouterLink
+          v-if="bookingHere"
+          :to="teaser.to"
+          class="btn-primary w-full justify-center py-3 text-base"
+        >
           {{ teaser.kind === 'event' ? 'Réserver ma place' : 'Réserver' }}
         </RouterLink>
+        <!-- KiffUp Réservation in a new tab: the feed stays where it was -->
+        <a
+          v-else
+          :href="otherAppHref('booking', router.resolve(teaser.to).fullPath)"
+          target="_blank"
+          rel="noopener"
+          class="btn-primary w-full justify-center py-3 text-base"
+        >
+          {{ teaser.kind === 'event' ? 'Réserver ma place' : 'Réserver' }}
+        </a>
         <p class="flex items-center justify-center gap-1 text-xs text-white/60">
           <ChevronsDown class="size-4" /> Glisse pour continuer les vidéos
         </p>

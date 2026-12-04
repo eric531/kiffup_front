@@ -17,6 +17,7 @@ import {
   ShoppingBag,
 } from 'lucide-vue-next'
 import { PARTNER_TYPE_LABELS } from '@/types/catalog'
+import { hasApp, otherAppHref } from '@/lib/app'
 import type { FeedVideo } from '@/types/discovery'
 
 /**
@@ -199,6 +200,8 @@ function onTimeUpdate() {
 const callLink = computed(() =>
   props.video.partner?.contact.call ? `tel:${props.video.partner.contact.call}` : null,
 )
+// KiffUp Réservation on this site (one site with both apps), or the other app.
+const bookingHere = hasApp('booking')
 const directionsLink = computed(() => props.video.partner?.contact.directions ?? null)
 const compact = (n: number) =>
   n >= 1000 ? `${(n / 1000).toFixed(n >= 10_000 ? 0 : 1).replace('.', ',')} k` : String(n)
@@ -281,8 +284,10 @@ const compact = (n: number) =>
       />
 
       <!-- Right column: reactions -->
+      <!-- A Vitrine video not opened yet: nothing to like, comment, keep, share or book -->
       <div
-        class="absolute right-3 bottom-32 flex flex-col items-center gap-4 text-white sm:bottom-40 [@media(max-height:760px)]:gap-2.5 [@media(max-height:700px)]:bottom-6 [@media(max-height:700px)]:gap-2"
+        v-if="!video.locked"
+        class="absolute right-3 bottom-32 z-10 flex flex-col items-center gap-4 text-white sm:bottom-40 [@media(max-height:760px)]:gap-2.5 [@media(max-height:700px)]:bottom-6 [@media(max-height:700px)]:gap-2"
       >
         <button
           type="button"
@@ -324,10 +329,20 @@ const compact = (n: number) =>
           <Flag class="size-6" />
           <span>Signaler</span>
         </button>
-        <!-- Video linked to an offer: straight to its booking form (KiffUp Réservation) -->
-        <RouterLink
+        <!-- Video linked to an offer: straight to its booking form. KiffUp Réservation opens in a
+             new tab, so the feed stays where it was (and Safari does not restore it shifted). -->
+        <component
+          :is="bookingHere ? 'RouterLink' : 'a'"
           v-if="video.offer"
-          :to="{ name: 'stay', params: { listingId: video.offer.id }, hash: '#reserver' }"
+          v-bind="
+            bookingHere
+              ? { to: { name: 'stay', params: { listingId: video.offer.id }, hash: '#reserver' } }
+              : {
+                  href: otherAppHref('booking', `/reserver/${video.offer.id}#reserver`),
+                  target: '_blank',
+                  rel: 'noopener',
+                }
+          "
           class="discover-action"
           :aria-label="`Réserver : ${video.offer.title}`"
           @click="emit('offer')"
@@ -338,7 +353,7 @@ const compact = (n: number) =>
             <ShoppingBag class="size-6" />
           </span>
           <span>Réserver</span>
-        </RouterLink>
+        </component>
       </div>
 
       <!-- Bottom: partner, caption, contacts, listing -->

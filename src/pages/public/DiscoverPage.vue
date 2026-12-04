@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import {
@@ -72,6 +72,10 @@ const current = computed(() => {
   const slide = slides.value[active.value]
   return slide?.kind === 'video' ? slide.video : null
 })
+// The next video to preload: the next slide may be a teaser card.
+const nextVideoIndex = computed(() =>
+  slides.value.findIndex((slide, index) => index > active.value && slide.kind === 'video'),
+)
 // "Vitrine" (RG53): the Vitrine partners' videos.
 const inVitrine = ref(!!props.vitrine)
 useHead({
@@ -83,6 +87,13 @@ useHead({
         : 'Découvrir',
   ),
 })
+
+// Each change of feed (Découvrir ↔ Vitrine, city, category) starts a new "generation": an answer of
+// the previous feed arriving late (quick taps, slow network) is dropped instead of filling this one.
+let generation = 0
+// The requests of the current feed: cancelled when it changes, so a slow network serves the new one
+// first instead of finishing the old answers.
+let feedAbort = new AbortController()
 
 // ─── Vitrine (RG53)
 const vitrineStatus = ref<VitrineStatus | null>(null)
@@ -96,10 +107,13 @@ const vitrineBase = () => (auth.isCustomer ? '/api/v1/customer/vitrine' : '/api/
 const loginOpen = ref(false)
 
 async function loadVitrine() {
+  const gen = generation
   try {
-    vitrineStatus.value = (await api.get<{ data: VitrineStatus }>(vitrineBase())).data
+    const status = (await api.get<{ data: VitrineStatus }>(vitrineBase(), undefined, feedAbort.signal))
+      .data
+    if (gen === generation) vitrineStatus.value = status
   } catch {
-    vitrineStatus.value = null
+    if (gen === generation) vitrineStatus.value = null
   }
 }
 
@@ -216,6 +230,7 @@ async function followPass(id: string, attempt = 0) {
 
 async function loadMore() {
   if (loading.value || finished.value) return
+  const gen = generation
   loading.value = true
   failed.value = false
   try {
@@ -232,13 +247,16 @@ async function loadMore() {
         except: props.videoId ? Number(props.videoId) : undefined,
         vitrine: inVitrine.value ? 1 : undefined,
       },
+      feedAbort.signal,
     )
+    if (gen !== generation) return
     videos.value = [...videos.value, ...response.data]
     teaserEvery.value = response.meta?.teaser_every ?? 0
     commentsEnabled.value = response.meta?.comments ?? true
     nextCursor.value = response.next_cursor
     finished.value = response.next_cursor === null
   } catch (e) {
+    if (gen !== generation) return
     // Vitrine kept for customers (setting at 0): the login, then back here.
     if (e instanceof ApiError && e.status === 401 && inVitrine.value) {
       await router.replace({ name: 'customer-login', query: { redirect: '/decouvrir/vitrine' } })
@@ -246,11 +264,16 @@ async function loadMore() {
     }
     failed.value = true
   } finally {
-    loading.value = false
+    if (gen === generation) loading.value = false
   }
 }
 
 async function reset() {
+  const gen = ++generation
+  // A load of the previous feed may still be running: cancelled, this feed does not wait for it.
+  feedAbort.abort()
+  feedAbort = new AbortController()
+  loading.value = false
   videos.value = []
   nextCursor.value = null
   finished.value = false
@@ -261,7 +284,10 @@ async function reset() {
     try {
       const response = await api.get<{ data: FeedVideo }>(
         `/api/v1/public/discovery/videos/${props.videoId}`,
+        undefined,
+        feedAbort.signal,
       )
+      if (gen !== generation) return
       // A shared Vitrine video: Vitrine follows, with or without an account (a partner or staff
       // member just sees its cover).
       if (response.data.vitrine && !inVitrine.value && !(auth.isAuthenticated && !auth.isCustomer)) {
@@ -273,16 +299,22 @@ async function reset() {
     }
   }
   if (inVitrine.value) await loadVitrine()
+  if (gen !== generation) return
   await loadMore()
   loadCities()
 }
 
 function loadCities() {
+  const gen = generation
   api
-    .get<{ data: { city: string; videos: number }[] }>('/api/v1/public/discovery/cities', {
-      vitrine: inVitrine.value ? 1 : undefined,
+    .get<{ data: { city: string; videos: number }[] }>(
+      '/api/v1/public/discovery/cities',
+      { vitrine: inVitrine.value ? 1 : undefined },
+      feedAbort.signal,
+    )
+    .then((r) => {
+      if (gen === generation) cities.value = r.data
     })
-    .then((r) => (cities.value = r.data))
     .catch(() => undefined)
 }
 
@@ -473,7 +505,26 @@ function back() {
   else router.push({ name: 'home' })
 }
 
+// Back on the feed (from another app, a tab or Safari's back button): the page back in place and the
+// active video started again. Safari may restore the page from its cache shifted up, under the
+// status bar, with its toolbar folded.
+function onPageShow(event: PageTransitionEvent) {
+  window.scrollTo(0, 0)
+  if (!event.persisted) return
+  const index = active.value
+  active.value = -1
+  void nextTick(() => {
+    active.value = index
+    updateActive()
+  })
+}
+function onVisible() {
+  if (document.visibilityState === 'visible') window.scrollTo(0, 0)
+}
+
 onMounted(async () => {
+  window.addEventListener('pageshow', onPageShow)
+  document.addEventListener('visibilitychange', onVisible)
   loadTeasers().then((list) => (teasers.value = list))
   await reset()
   if (inVitrine.value && route.query.formules) askPass()
@@ -481,6 +532,8 @@ onMounted(async () => {
   if (inVitrine.value && pass) followPass(pass)
 })
 onBeforeUnmount(() => {
+  window.removeEventListener('pageshow', onPageShow)
+  document.removeEventListener('visibilitychange', onVisible)
   clearInterval(watchdog)
   clearTimeout(settleTimer)
   clearTimeout(passTimer)
@@ -577,7 +630,7 @@ const { tabs } = usePublicTabs()
           v-else
           :video="slide.video"
           :active="index === active"
-          :preload="index === active + 1"
+          :preload="index === nextVideoIndex"
           :muted="muted"
           :pass-required="passRequired && slide.video.vitrine"
           :blocked="blocked"

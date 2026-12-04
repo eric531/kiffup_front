@@ -44,6 +44,8 @@ interface RequestOptions {
   body?: unknown
   query?: Record<string, string | number | boolean | undefined>
   headers?: Record<string, string>
+  /** Cancels the request (a feed left before its answer arrives). */
+  signal?: AbortSignal
 }
 
 function readCookie(name: string): string | undefined {
@@ -122,6 +124,7 @@ export async function request<T = unknown>(
       method,
       headers,
       credentials: 'include',
+      signal: options.signal,
       body: isFormData
         ? (options.body as FormData)
         : options.body !== undefined
@@ -202,7 +205,8 @@ export async function upload<T = unknown>(
 export const apiUrl = (path: string): string => `${BASE_URL}${path}`
 
 export const api = {
-  get: <T>(path: string, query?: RequestOptions['query']) => request<T>('GET', path, { query }),
+  get: <T>(path: string, query?: RequestOptions['query'], signal?: AbortSignal) =>
+    request<T>('GET', path, { query, signal }),
   post: <T>(path: string, body?: unknown, headers?: Record<string, string>) =>
     request<T>('POST', path, { body, headers }),
   put: <T>(path: string, body?: unknown) => request<T>('PUT', path, { body }),
