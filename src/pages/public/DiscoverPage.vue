@@ -19,6 +19,8 @@ import DiscoverSlide from '@/components/discover/DiscoverSlide.vue'
 import DiscoverTeaser from '@/components/discover/DiscoverTeaser.vue'
 import CommentsSheet from '@/components/discover/CommentsSheet.vue'
 import InstallAppBanner from '@/components/InstallAppBanner.vue'
+import NotifyPrompt from '@/components/NotifyPrompt.vue'
+import { useInstallApp } from '@/composables/useInstallApp'
 import { loadTeasers, withTeasers, type FeedTeaser } from '@/lib/teasers'
 import PaymentMethodPicker from '@/components/PaymentMethodPicker.vue'
 import { api, ApiError } from '@/lib/api'
@@ -157,6 +159,11 @@ function goLogin() {
   router.push({ name: 'customer-login', query: { redirect: '/decouvrir/vitrine' } })
 }
 
+/** A Vitrine video was opened: a good moment to offer the notifications ("on te prévient demain"). */
+const vitrineOpened = ref(false)
+// One invitation at a time: installing the app first (it also brings the notifications to iPhones).
+const { showBanner: installOffered } = useInstallApp()
+
 /** The customer reaches a locked video: its file, or the Pass Vitrine once the free ones are used. */
 async function open(video: FeedVideo) {
   if (opening.has(video.id)) return
@@ -169,6 +176,7 @@ async function open(video: FeedVideo) {
     // "À la une" may come back later in the feed: every copy is opened.
     videos.value.filter((v) => v.id === video.id).forEach((v) => Object.assign(v, response.data))
     vitrineStatus.value = response.meta
+    vitrineOpened.value = true
   } catch (e) {
     if (e instanceof ApiError && e.status === 402) {
       if (!blocked.value) passOpen.value = true
@@ -904,6 +912,12 @@ const { tabs } = usePublicTabs()
 
     <!-- Install the app: once a few videos were watched (not at the first look) -->
     <InstallAppBanner v-if="active >= 3 && !commentsFor && !reportFor" />
+    <!-- Be told what is new: after a few more videos, or once a Vitrine video was opened -->
+    <NotifyPrompt
+      v-if="(active >= 6 || vitrineOpened) && !commentsFor && !reportFor && !passOpen && !loginOpen"
+      :reason="inVitrine ? 'vitrine' : 'videos'"
+      :paused="active >= 3 && installOffered"
+    />
 
     <CommentsSheet
       v-if="commentsFor"

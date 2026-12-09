@@ -11,6 +11,8 @@ export interface User {
   two_factor_enabled: boolean
   two_factor_required: boolean
   last_login_at: string | null
+  /** KiffUp offers on WhatsApp (customers): null when not asked yet. */
+  marketing_whatsapp?: boolean | null
   created_at: string | null
 }
 

@@ -25,6 +25,7 @@ export interface Setting {
     | 'notifications'
     | 'discovery'
     | 'messaging'
+    | 'retention'
   label: string
   help: string
   unit: SettingUnit
@@ -51,4 +52,5 @@ export const SETTING_GROUP_LABELS: Record<Setting['group'], string> = {
   notifications: 'Notifications',
   discovery: 'Découvrir (vidéos)',
   messaging: 'Messagerie',
+  retention: 'Relances et campagnes',
 }

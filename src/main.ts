@@ -2,7 +2,7 @@ import '@fontsource-variable/inter'
 import '@fontsource-variable/bricolage-grotesque'
 import './assets/main.css'
 
-import { createApp } from 'vue'
+import { createApp, watch } from 'vue'
 import { createPinia } from 'pinia'
 import { createHead } from '@unhead/vue/client'
 
@@ -11,6 +11,8 @@ import router from './router'
 import { vReveal } from './directives/reveal'
 import { APP } from './lib/app'
 import { trackVisits } from './lib/visits'
+import { syncPush, trackOpenedNotifications } from './lib/push'
+import { useAuthStore } from './stores/auth'
 
 // Two apps from one site (lib/app.ts): each one installs under its own name.
 if (APP !== 'all') {
@@ -27,8 +29,16 @@ app.use(createHead())
 app.use(router)
 app.directive('reveal', vReveal)
 trackVisits(router)
+trackOpenedNotifications(router)
 
 app.mount('#app')
+
+// Phone notifications: the subscription follows the account logged in on this browser.
+router.isReady().then(() => syncPush())
+watch(
+  () => useAuthStore().user?.id ?? null,
+  () => syncPush(),
+)
 
 // Launch screen (index.html): fades out once the first page is ready, after a short minimum so it
 // does not flash on a fast connection.

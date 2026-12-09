@@ -165,5 +165,22 @@ export interface StatisticsOverview {
     from_customers: number
     from_partners: number
   }
+  /** Notifications that bring people back: who can be reached, what was sent, what was opened. */
+  notifications?: {
+    subscribers: {
+      total: number
+      new: number
+      with_account: number
+      android: number
+      ios: number
+      desktop: number
+      other: number
+    }
+    whatsapp_opted_in: number
+    sent: number
+    opened: number
+    scenarios: { scenario: string; sent: number; opened: number }[]
+    campaigns_sent: number
+  }
   daily: StatisticsDay[]
 }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
+  BellRing,
   Bookmark,
   ChartColumn,
   Clapperboard,
@@ -16,6 +17,7 @@ import {
   Play,
   PhoneCall,
   RefreshCw,
+  Send,
   Share2,
   ShoppingBag,
   Store,
@@ -72,6 +74,14 @@ const number = new Intl.NumberFormat('fr-FR')
 const n = (value: number) => number.format(value)
 const percent = (part: number, whole: number) =>
   whole > 0 ? `${Math.round((part / whole) * 100)} %` : '–'
+
+/** Notifications sent: the automatic ones by kind, the team's campaigns together. */
+function scenarioLabel(scenario: string): string {
+  if (scenario === 'vitrine_daily') return 'Vidéo Vitrine du jour'
+  if (scenario === 'campaign') return 'Campagnes de l’équipe'
+  const days = /^comeback_(\d+)$/.exec(scenario)?.[1]
+  return days ? `Relance après ${days} jours sans visite` : scenario
+}
 
 let controller: AbortController | null = null
 async function load() {
@@ -676,6 +686,73 @@ const periodLabel = computed(() =>
           </div>
         </section>
       </div>
+
+      <!-- Notifications that bring people back -->
+      <section v-if="stats.notifications" v-reveal class="space-y-3">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <h2 class="font-display text-lg font-bold">Notifications</h2>
+          <RouterLink
+            :to="{ name: 'admin.campaigns' }"
+            class="text-sm font-semibold text-brand-700"
+          >
+            Campagnes →
+          </RouterLink>
+        </div>
+        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatCard
+            label="Téléphones abonnés"
+            :value="stats.notifications.subscribers.total"
+            format="count"
+            :icon="BellRing"
+            tone="brand"
+            :hint="`+${n(stats.notifications.subscribers.new)} ${periodLabel} · ${n(stats.notifications.subscribers.android)} Android, ${n(stats.notifications.subscribers.ios)} iPhone`"
+          />
+          <StatCard
+            label="Bons plans WhatsApp acceptés"
+            :value="stats.notifications.whatsapp_opted_in"
+            format="count"
+            :icon="MessageCircle"
+            tone="emerald"
+            hint="Clients"
+          />
+          <StatCard
+            label="Notifications envoyées"
+            :value="stats.notifications.sent"
+            format="count"
+            :icon="Send"
+            tone="sky"
+            :hint="`${n(stats.notifications.campaigns_sent)} campagne${stats.notifications.campaigns_sent > 1 ? 's' : ''} ${periodLabel}`"
+          />
+          <StatCard
+            label="Ouvertes"
+            :value="stats.notifications.opened"
+            format="count"
+            :icon="MousePointerClick"
+            tone="flare"
+            :hint="`${percent(stats.notifications.opened, stats.notifications.sent)} des envoyées`"
+          />
+        </div>
+        <div v-if="stats.notifications.scenarios.length" class="card overflow-x-auto p-4 sm:p-5">
+          <table class="w-full text-sm">
+            <thead class="text-left text-xs text-muted">
+              <tr>
+                <th class="pb-2 font-medium">Message</th>
+                <th class="pb-2 text-right font-medium">Envoyés</th>
+                <th class="pb-2 text-right font-medium">Ouverts</th>
+                <th class="pb-2 text-right font-medium">Taux</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-100">
+              <tr v-for="row in stats.notifications.scenarios" :key="row.scenario">
+                <td class="py-2">{{ scenarioLabel(row.scenario) }}</td>
+                <td class="py-2 text-right tabular-nums">{{ n(row.sent) }}</td>
+                <td class="py-2 text-right tabular-nums">{{ n(row.opened) }}</td>
+                <td class="py-2 text-right tabular-nums">{{ percent(row.opened, row.sent) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </template>
   </div>
 </template>

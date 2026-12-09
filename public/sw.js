@@ -66,3 +66,42 @@ async function trim(cache) {
   const keys = await cache.keys()
   for (const key of keys.slice(0, Math.max(0, keys.length - MAX_ASSETS))) await cache.delete(key)
 }
+
+/*
+ * Phone notifications (lib/push.ts): shown as sent by the server (title, text, picture), and the
+ * page they point to opened on a tap, in the app already open if there is one.
+ */
+self.addEventListener('push', (event) => {
+  let data = {}
+  try {
+    data = event.data ? event.data.json() : {}
+  } catch {
+    data = { body: event.data ? event.data.text() : '' }
+  }
+  const options = {
+    body: data.body || '',
+    icon: '/icons/icon-192.png',
+    badge: '/icons/icon-192.png',
+    data: { url: data.url || '/' },
+    tag: data.tag || undefined,
+    renotify: Boolean(data.tag),
+  }
+  if (data.image) options.image = data.image
+  event.waitUntil(self.registration.showNotification(data.title || 'KiffUp', options))
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const url = (event.notification.data && event.notification.data.url) || '/'
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+      const target = new URL(url, self.location.origin)
+      for (const client of windows) {
+        if (new URL(client.url).origin === target.origin && 'navigate' in client) {
+          return client.focus().then(() => client.navigate(target.href))
+        }
+      }
+      return self.clients.openWindow(target.href)
+    }),
+  )
+})

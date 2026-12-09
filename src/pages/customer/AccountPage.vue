@@ -15,6 +15,7 @@ import EmptyState from '@/components/EmptyState.vue'
 import ListSkeleton from '@/components/ListSkeleton.vue'
 import ListingCard from '@/components/ListingCard.vue'
 import FormField from '@/components/FormField.vue'
+import NotificationSettings from '@/components/NotificationSettings.vue'
 import { api } from '@/lib/api'
 import { formatEventDate, formatShortDate, formatXof } from '@/lib/format'
 import { useForm } from '@/composables/useForm'
@@ -345,6 +346,7 @@ watch(
             {{ profileForm.processing.value ? 'Enregistrement…' : 'Enregistrer' }}
           </button>
         </form>
+        <NotificationSettings />
         <button type="button" class="btn-ghost w-full" @click="logout">
           <LogOut class="size-4" /> Se déconnecter
         </button>

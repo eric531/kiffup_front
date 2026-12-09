@@ -267,6 +267,7 @@ export const LEGAL_DOCUMENTS: Record<'terms' | 'privacy' | 'notice', () => Legal
               'Permettre aux clients d’écrire aux établissements et aux établissements de répondre.',
               'Vérifier l’identité des établissements et leur verser leurs gains.',
               'Vous envoyer les messages de service (codes, confirmations, rappels) par WhatsApp et email.',
+              'Avec votre accord seulement : vous envoyer des notifications sur votre téléphone (nouvelles vidéos, vidéo Vitrine du jour, soirées et offres, une par jour au plus) et nos bons plans sur WhatsApp (deux messages par semaine au plus). Vous les coupez à tout moment depuis votre compte, par le lien présent dans chaque message WhatsApp ou dans les réglages de votre téléphone.',
               'Modérer les contenus, traiter les signalements, prévenir la fraude et les abus.',
               'Fournir aux établissements des statistiques sur leurs vidéos, sans l’identité des spectateurs.',
               'Respecter nos obligations légales, comptables et fiscales, et répondre aux autorités.',
@@ -320,6 +321,7 @@ export const LEGAL_DOCUMENTS: Record<'terms' | 'privacy' | 'notice', () => Legal
               'Compte : tant qu’il est actif ; supprimé sur demande, sous réserve des durées légales ci-dessous.',
               'Réservations, paiements, remboursements et retraits : 10 ans, durée de conservation des pièces comptables.',
               'Codes de connexion : 10 minutes.',
+              'Abonnement aux notifications du téléphone : tant qu’elles restent activées ; supprimé dès que vous les coupez ou que votre téléphone ne les accepte plus.',
               'Vidéos et descriptions : tant que l’établissement les publie ; retirées à la fin du partenariat.',
               'Messages et données de navigation : pendant la durée nécessaire au service et à la sécurité, puis supprimés ou rendus anonymes.',
               'Éléments liés à un signalement ou à une infraction : le temps nécessaire à son traitement et aux suites légales.',
@@ -347,7 +349,7 @@ export const LEGAL_DOCUMENTS: Record<'terms' | 'privacy' | 'notice', () => Legal
         id: 'cookies',
         title: '10. Cookies et technologies similaires',
         blocks: [
-          'La plateforme utilise uniquement des cookies nécessaires à son fonctionnement : session de connexion et protection des formulaires. Votre appareil garde aussi quelques préférences locales (par exemple, l’invitation à installer l’application déjà fermée) et un identifiant aléatoire qui sert uniquement à notre mesure d’audience interne : compter les visites, les pages vues et les personnes en ligne. Cette mesure est anonyme : l’identifiant est enregistré sous forme chiffrée, sans adresse IP, il n’est partagé avec personne, ne sert pas à la publicité et ses données sont supprimées après 13 mois. Aucun cookie publicitaire n’est utilisé ; ces cookies et cette mesure ne demandent donc pas votre accord.',
+          'La plateforme utilise uniquement des cookies nécessaires à son fonctionnement : session de connexion et protection des formulaires. Votre appareil garde aussi quelques préférences locales (par exemple, l’invitation à installer l’application déjà fermée) et un identifiant aléatoire qui sert uniquement à notre mesure d’audience interne : compter les visites, les pages vues et les personnes en ligne. Cette mesure est anonyme : l’identifiant est enregistré sous forme chiffrée, sans adresse IP, il n’est partagé avec personne, ne sert pas à la publicité et ses données sont supprimées après 13 mois. Aucun cookie publicitaire n’est utilisé ; ces cookies et cette mesure ne demandent donc pas votre accord. Si vous activez les notifications du téléphone (votre téléphone vous demande alors votre accord), cet identifiant sert aussi à ne pas vous envoyer de rappel les jours où vous êtes déjà venu.',
         ],
       },
       {

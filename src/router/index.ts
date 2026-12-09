@@ -356,6 +356,12 @@ const router = createRouter({
           meta: { title: 'Statistiques' },
         },
         {
+          path: 'campagnes',
+          name: 'admin.campaigns',
+          component: () => import('@/pages/admin/CampaignsPage.vue'),
+          meta: { title: 'Campagnes' },
+        },
+        {
           path: 'commentaires',
           name: 'admin.comments',
           component: () => import('@/pages/admin/CommentsPage.vue'),
@@ -444,6 +450,13 @@ const router = createRouter({
         },
       ],
     },
+    // "Ne plus recevoir les bons plans" link of the WhatsApp messages.
+    {
+      path: '/bons-plans/stop',
+      name: 'marketing-stop',
+      component: () => import('@/pages/public/MarketingStopPage.vue'),
+      meta: { title: 'Bons plans WhatsApp' },
+    },
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
@@ -458,7 +471,8 @@ let pendingUser: Promise<unknown> | null = null
 
 router.beforeEach(async (to): Promise<RouteLocationRaw | boolean> => {
   // KiffUp Vidéo: its home is the feed. A page of the other app opens in that app (lib/app.ts).
-  if (APP === 'video' && to.name === 'home' && !to.hash) return { name: 'discover', query: to.query }
+  if (APP === 'video' && to.name === 'home' && !to.hash)
+    return { name: 'discover', query: to.query }
   const app = routeApp(to.name)
   if (app && !hasApp(app)) {
     window.location.assign(otherAppHref(app, to.fullPath))

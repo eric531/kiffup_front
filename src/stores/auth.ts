@@ -129,6 +129,14 @@ export const useAuthStore = defineStore('auth', () => {
     await api.post('/auth/password/reset', payload)
   }
 
+  /** KiffUp offers on WhatsApp: yes or no, changed at any time from the account. */
+  async function setWhatsappOffers(accepted: boolean): Promise<void> {
+    const response = await api.put<Resource<User>>('/api/v1/customer/marketing', {
+      whatsapp: accepted,
+    })
+    user.value = response.data
+  }
+
   async function logout(): Promise<void> {
     try {
       await api.post('/auth/logout')
@@ -158,6 +166,7 @@ export const useAuthStore = defineStore('auth', () => {
     verifyCustomerCode,
     requestPasswordCode,
     resetPasswordWithCode,
+    setWhatsappOffers,
     logout,
   }
 })
